@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سامانه کنترل تولید شیرآلات — نسخه نمایشی</title>
+<style>
+:root{
+  --bg:#f3f5f9;--card:#fff;--ink:#1b2333;--muted:#687186;--line:#e2e6ee;
+  --accent:#1f5fbf;--accent-soft:#e7eefb;--side:#141e35;--side2:#1e2a47;
+  --ok:#1e8e5a;--ok-soft:#e2f3ea;--warn:#c58a0e;--warn-soft:#fbf0d9;--bad:#c23b3b;--bad-soft:#f9e3e3;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Vazirmatn,"IRANSans","Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:14.5px;line-height:1.6}
+button,input,select{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.app{display:flex;min-height:100vh}
+aside{width:236px;background:var(--side);color:#cbd3e4;padding:18px 12px;flex-shrink:0;display:flex;flex-direction:column;gap:3px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{color:#fff;font-weight:800;font-size:17px;margin:0 6px 12px}
+.brand small{display:block;font-weight:400;font-size:12px;color:#8e9bb7}
+.navgroup{font-size:11px;color:#7483a3;margin:10px 10px 2px}
+.nav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;border:0;background:transparent;color:#cbd3e4;text-align:right;width:100%}
+.nav:hover{background:var(--side2)}
+.nav.active{background:var(--accent);color:#fff}
+.nav .ic{width:20px;text-align:center;opacity:.9}
+.nav .cnt{margin-right:auto;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;display:none}
+.side-foot{margin-top:auto;font-size:11.5px;color:#7f8ca8;padding:10px 6px 0}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 22px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.topbar h1{font-size:18px;margin:0}
+.topbar .sp{flex:1}
+.clock{font-weight:800;font-size:16px;background:var(--accent-soft);color:var(--accent);padding:4px 12px;border-radius:9px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:5px 10px;font-size:13px;color:var(--muted)}
+.seg button.on{background:var(--accent);color:#fff}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:9px;padding:5px 12px;font-size:13px;position:relative}
+.tbtn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.bell .dotn{position:absolute;top:-6px;left:-6px;background:var(--bad);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;display:none}
+.demo-badge{background:var(--warn-soft);color:#8a5d00;border:1px solid #efd697;padding:3px 10px;border-radius:999px;font-size:12px}
+select.role{border:1px solid var(--line);border-radius:9px;padding:5px 8px;background:#fff}
+.content{padding:20px 22px 60px}
+.grid{display:grid;gap:14px}.grid>*{min-width:0}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(165px,1fr))}
+.g2{grid-template-columns:2fr 1fr}.g2e{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:1150px){.g2,.g2e,.g3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .r{margin-right:auto;font-weight:400;font-size:12.5px;color:var(--muted)}
+.mt{margin-top:14px}
+.kpi .label{color:var(--muted);font-size:13px}
+.kpi .val{font-size:27px;font-weight:800;margin:2px 0;transition:color .3s}
+.kpi .hint{font-size:12px;color:var(--muted)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+.pill{display:inline-block;padding:0 8px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+.ok{background:var(--ok-soft);color:var(--ok)}.warn{background:var(--warn-soft);color:#8a5d00}.bad{background:var(--bad-soft);color:var(--bad)}.neu{background:#eef1f6;color:var(--muted)}.inf{background:var(--accent-soft);color:var(--accent)}
+.muted{color:var(--muted)}.sm{font-size:12.5px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{color:var(--muted);font-weight:600;text-align:right;padding:8px 6px;border-bottom:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}tr.click:hover td{background:#f7f9fd}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:700;background:#e9edf4;color:var(--ink)}
+.btn.primary{background:var(--accent);color:#fff}.btn.green{background:var(--ok);color:#fff}.btn.red{background:var(--bad);color:#fff}.btn.amber{background:var(--warn);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+input[type=text],input[type=number],select.f{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;min-width:0}
+label.fl{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;align-items:end}
+.view{display:none}.view.show{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.hero{background:linear-gradient(135deg,#1f5fbf,#141e35);color:#fff;border-radius:var(--r);padding:22px 24px;margin-bottom:14px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.hero h2{margin:0 0 4px;font-size:22px}.hero p{margin:0;opacity:.88}
+.hero .sp{flex:1}
+.flow{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 4px}
+.st{flex:1;min-width:128px;border:1px solid var(--line);border-radius:10px;padding:10px;position:relative;background:#fbfcfe;transition:background .3s}
+.st .t{font-weight:700}
+.st .big{font-size:21px;font-weight:800}
+.st .q{font-size:12px;color:var(--muted)}
+.st.down{background:var(--bad-soft);border-color:#ebb8b8}.st.hold{background:var(--warn-soft);border-color:#ecd49a}
+.wipbar{height:5px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.wipbar i{display:block;height:100%;background:var(--warn)}
+.hours{display:flex;align-items:flex-end;gap:6px;height:160px;border-bottom:1px solid var(--line);position:relative;margin-top:24px}
+.hours .h{flex:1;background:var(--accent);border-radius:5px 5px 0 0;position:relative;min-height:2px;transition:height .5s}
+.hours .h.cur{background:#86a9e6}.hours .h.fut{background:transparent;border:1px dashed var(--line);border-bottom:0}
+.hours .h span{position:absolute;top:-19px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.hlabels{display:flex;gap:6px;font-size:11px;color:var(--muted)}.hlabels div{flex:1;text-align:center}
+.target{position:absolute;left:0;right:0;border-top:2px dashed var(--warn);z-index:1}
+.target b{position:absolute;left:0;top:-19px;font-size:11px;color:#8a5d00}
+.feed{list-style:none;margin:0;padding:0;max-height:310px;overflow:auto}
+.feed li{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;display:flex;gap:8px}
+.feed time{color:var(--muted);font-size:12px;flex-shrink:0}
+.feed .k{width:8px;height:8px;border-radius:50%;margin-top:7px;flex-shrink:0}
+.hbars .row{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:10px;margin:7px 0;font-size:13px}
+.hbars .track{height:15px;background:var(--line);border-radius:5px;overflow:hidden}
+.hbars .track i{display:block;height:100%;background:var(--accent);transition:width .5s}
+.machines{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mach{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13px;cursor:pointer;transition:all .2s;background:#fff}
+.mach:hover{box-shadow:0 4px 14px rgba(20,30,60,.08)}
+.mach b{display:block;font-size:14px;direction:ltr;text-align:right}
+.mach.down{border-color:#e7b1b1;background:var(--bad-soft)}.mach.setup{border-color:#ecd49a;background:var(--warn-soft)}
+.ring{width:84px;height:84px}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:440px;max-width:94vw;background:#fff;box-shadow:8px 0 40px rgba(10,20,40,.18);z-index:20;transform:translateX(-105%);transition:transform .3s;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.drawer .hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px}
+.drawer .hd h3{margin:0;font-size:16px;flex:1}
+.drawer .bd{padding:16px 18px;overflow:auto;flex:1}
+.x{border:0;background:#eef1f6;border-radius:8px;width:32px;height:32px;font-size:16px}
+.shade{position:fixed;inset:0;background:rgba(10,20,40,.25);z-index:19;display:none}.shade.on{display:block}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13.5px}.kv>span:nth-child(odd){color:var(--muted)}
+.stagebar{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:12.5px;margin:6px 0}
+.gantt{overflow-x:auto}
+.gt{min-width:900px;position:relative;--glab:230px}
+.grow{display:grid;grid-template-columns:var(--glab) 1fr;align-items:center;border-bottom:1px solid var(--line);min-height:44px}
+.grow .lab{font-size:13px;padding:6px 8px}
+.gcells{position:relative;height:44px}
+.gday{position:absolute;top:0;bottom:0;border-right:1px solid #eef1f6;font-size:11px;color:var(--muted);text-align:center}
+.gbar{position:absolute;top:10px;height:24px;border-radius:7px;background:#cddcf5;overflow:hidden;font-size:11.5px;display:flex;align-items:center;padding:0 8px;white-space:nowrap;cursor:pointer}
+.gbar i{position:absolute;right:0;top:0;bottom:0;background:var(--accent);opacity:.85}
+.gbar span{position:relative;z-index:1;color:#fff;font-weight:600;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.gbar.late{background:#f2c9c9}.gbar.late i{background:var(--bad)}
+.gbar.risk{background:#f4e1b5}.gbar.risk i{background:var(--warn)}
+.today{position:absolute;top:0;bottom:0;border-right:2px solid var(--bad);z-index:2}
+.tablet{max-width:780px;margin:0 auto;background:#0f1729;border-radius:28px;padding:16px;box-shadow:0 22px 50px rgba(20,30,60,.25)}
+.screen{background:#fff;border-radius:16px;padding:20px}
+.lotcard{border:2px dashed var(--line);border-radius:14px;padding:16px;margin:12px 0;text-align:center;color:var(--muted)}
+.lotcard.on{border-style:solid;border-color:var(--accent);background:var(--accent-soft);color:var(--ink);text-align:right}
+.timer{direction:ltr;font-size:42px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.counters{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.counter{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.counter .lab{font-weight:700}.counter .num{font-size:32px;font-weight:800;margin:2px 0}
+.counter .pm{display:flex;gap:6px;justify-content:center}
+.counter .pm button{min-width:46px;height:46px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:18px;font-weight:700}
+.counter.good .num{color:var(--ok)}.counter.scrap .num{color:var(--bad)}.counter.rework .num{color:#8a5d00}
+.bigbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bigbtns .btn{font-size:17px;padding:15px}
+.reasons{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.reasons button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px;font-weight:600}
+.reasons button:hover{border-color:var(--bad);background:var(--bad-soft)}
+.trace{position:relative;padding-right:28px;margin-top:6px}
+.trace::before{content:"";position:absolute;right:9px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.step{position:relative;margin-bottom:12px;background:#fbfcfe;border:1px solid var(--line);border-radius:10px;padding:9px 14px}
+.step::before{content:"";position:absolute;right:-25px;top:14px;width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid #fff;box-shadow:0 0 0 1px var(--accent)}
+.step.warnx::before{background:var(--warn);box-shadow:0 0 0 1px var(--warn)}
+.step .t{font-weight:700}.step .d{font-size:13px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px}
+.chip{font-size:12px;background:var(--accent-soft);color:var(--accent);padding:1px 8px;border-radius:6px}
+.stack{display:flex;height:34px;border-radius:8px;overflow:hidden;margin:14px 0 8px}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;transition:width .4s;white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:5px}
+.toasts{position:fixed;bottom:20px;left:20px;display:flex;flex-direction:column;gap:8px;z-index:30;max-width:380px}
+.toast{background:#1b2333;color:#fff;padding:11px 14px;border-radius:12px;font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.2);animation:tin .3s;border-right:5px solid var(--accent)}
+.toast.bad{border-right-color:#ff6b6b}.toast.warn{border-right-color:#f0b43a}.toast.ok{border-right-color:#43c38a}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.npanel{position:fixed;top:58px;left:20px;width:380px;max-height:70vh;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 40px rgba(10,20,40,.18);z-index:25;display:none}
+.npanel.on{display:block}
+.npanel .it{padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px}
+.tv{position:fixed;inset:0;background:#0b1222;color:#e8edf7;z-index:40;display:none;flex-direction:column;padding:26px 34px}
+.tv.on{display:flex}
+.tv .head{display:flex;align-items:center;gap:20px}
+.tv h2{margin:0;font-size:30px}
+.tv .clockbig{font-size:34px;font-weight:800;margin-right:auto}
+.tv .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:22px 0}
+.tv .kp div{background:#131d33;border-radius:16px;padding:18px}
+.tv .kp b{display:block;font-size:52px;line-height:1.2}
+.tv .kp span{color:#8d9ab5;font-size:18px}
+.tv .sts{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;flex:1;align-content:stretch}
+.tv .sts .mm{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.tv .sts .mm i{font-style:normal;direction:ltr;font-size:14px;background:#1d2945;border-radius:7px;padding:2px 8px}.tv .sts .mm i.d{background:#7a2330}.tv .sts .mm i.s{background:#6b5216}
+.tv .sts .ln{color:#8d9ab5;font-size:16px;margin-top:6px}
+.tv .sts>div{background:#131d33;border-radius:16px;padding:16px;font-size:18px;border-top:6px solid #2fbf7a}
+.tv .sts>div.down{border-top-color:#ff5b5b;background:#2a1520}.tv .sts>div.hold{border-top-color:#f2b23a}
+.tv .sts b{display:block;font-size:44px}
+.tv .ticker{margin:18px 0 26px;background:#131d33;border-radius:12px;padding:12px 18px;font-size:19px;white-space:nowrap;overflow:hidden}
+.tv .exit{position:absolute;bottom:10px;left:14px;opacity:.6;background:#1d2945;color:#cbd3e4;border:0;border-radius:9px;padding:6px 12px}
+.tour{position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:#141e35;color:#fff;border-radius:16px;padding:16px 20px;width:min(640px,92vw);z-index:35;box-shadow:0 18px 50px rgba(0,0,0,.35);display:none}
+.tour.on{display:block}
+.tour .n{color:#8ea8e0;font-size:12.5px}
+.tour p{margin:6px 0 12px;font-size:15.5px;line-height:1.8}
+.tour .acts{display:flex;gap:8px}
+.tour .acts .sp{flex:1}
+.hl{outline:3px solid #f0b43a!important;outline-offset:3px;border-radius:12px;animation:hlp 1.4s infinite}
+@keyframes hlp{50%{outline-color:rgba(240,180,58,.35)}}
+svg text{font-family:inherit}
+.menuBtn{display:none;font-size:18px;padding:2px 10px}
+.navshade{position:fixed;inset:0;background:rgba(10,20,40,.35);z-index:44;display:none}
+@media(max-width:860px){
+  html,body{overflow-x:hidden;max-width:100%}
+  body{font-size:14px}
+  aside:not(.open){visibility:hidden}
+  .drawer:not(.open){visibility:hidden}
+  main{width:100%}
+  .app{display:block}
+  aside{position:fixed;top:0;right:0;bottom:0;height:100vh;z-index:45;width:250px;transform:translateX(105%);transition:transform .25s,visibility .25s;box-shadow:-8px 0 30px rgba(0,0,0,.3)}
+  aside.open{transform:none}
+  .navshade.on{display:block}
+  .menuBtn{display:inline-block}
+  .topbar{padding:8px 10px;gap:6px}
+  .topbar h1{font-size:15px;flex:1 1 calc(100% - 140px);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .sp{display:none}
+  .lbl{display:none}
+  .tbtn{padding:4px 9px}
+  .clock{font-size:14px;padding:2px 8px}
+  .seg button{padding:4px 8px}
+  .demo-badge{font-size:11px;padding:1px 8px}
+  .content{padding:12px 10px 90px}
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi .val{font-size:21px}
+  .card{padding:12px}
+  .hero{padding:16px;gap:12px}.hero h2{font-size:18px}.hero p{font-size:13px}.ring{width:70px;height:70px}
+  .card table{display:block;overflow-x:auto;white-space:nowrap}
+  .hbars .row{grid-template-columns:96px 1fr 48px;gap:6px;font-size:12px}
+  .hours{height:130px}
+  .gt{min-width:640px;--glab:130px}.grow .lab{font-size:11.5px;padding:4px}
+  #v-tablet .form,.traceform,#reqFormCard .form,#v-quality .form{grid-template-columns:1fr!important}
+  select.f,input[type=number],input[type=text]{max-width:100%;width:100%}
+  .tablet{border-radius:18px;padding:8px}.screen{padding:12px}
+  .timer{font-size:34px}
+  .counters{grid-template-columns:1fr;gap:8px}
+  .counter{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;text-align:right}
+  .counter .num{font-size:26px;min-width:56px;text-align:center}
+  .bigbtns{grid-template-columns:1fr}.bigbtns .btn{padding:13px}
+  .reasons{grid-template-columns:1fr 1fr}
+  .bufs{grid-template-columns:1fr}
+  .labels{grid-template-columns:1fr}
+  .drawer{width:100vw;max-width:100vw}
+  .npanel{left:3vw;width:94vw;top:52px}
+  .toasts{left:10px;right:10px;bottom:10px;max-width:none}
+  .tour{bottom:10px;padding:12px 14px}.tour p{font-size:14px;line-height:1.7}
+  .tv{padding:14px;overflow:auto}.tv h2{font-size:20px}.tv .clockbig{font-size:22px}
+  .tv .kp{grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.tv .kp div{padding:12px}.tv .kp b{font-size:32px}.tv .kp span{font-size:13px}
+  .tv .sts{grid-template-columns:1fr 1fr;gap:10px;flex:none}.tv .sts>div{font-size:15px;padding:12px}.tv .sts b{font-size:30px}.tv .sts .ln{font-size:13px}
+  .tv .ticker{font-size:14px;white-space:normal}
+  .steps .stp{font-size:10.5px}
+  .mach{font-size:12.5px}
+  .flow .st{min-width:118px}
+}
+@media print{aside,.topbar,.toasts,.tour{display:none!important}.content{padding:0}}
+.bufs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.buf{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcfe}
+.buf .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.buf .hd b{font-size:14.5px}.buf .hd .r{margin-right:auto}
+.lot{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;padding:6px 0;border-top:1px dashed var(--line);font-size:12.5px}
+.lot svg{width:36px;height:36px;border-radius:3px}
+.card.kiosk{background:#0f1729;color:#e8edf7;border-color:#0f1729}.kiosk .buf{background:#16213a;border-color:#24304d}.kiosk .muted,.kiosk h3 .r{color:#8d9ab5}.kiosk .lot{border-color:#2a3757}.kiosk .pill.neu{background:#24304d;color:#cbd3e4}
+.labels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qlabel{border:1.5px solid #222;border-radius:8px;padding:8px;display:flex;gap:8px;align-items:center;font-size:11.5px;background:#fff;color:#111;line-height:1.5}
+.qlabel svg{width:76px;height:76px;flex-shrink:0}
+.qlabel b{font-size:14px;display:block;direction:ltr;text-align:right}
+#printArea{display:none}
+@media print{body.pl .app,body.pl .drawer,body.pl .shade,body.pl .toasts,body.pl .npanel,body.pl .tour{display:none!important}body.pl #printArea{display:block}}
+.steps{display:flex;align-items:flex-start;margin:10px 0 2px}
+.stp{flex:1;text-align:center;font-size:11.5px;color:var(--muted);position:relative}
+.stp i{display:block;width:22px;height:22px;margin:0 auto 4px;border-radius:50%;background:#dfe3eb;color:#fff;font-style:normal;font-size:12px;line-height:22px;position:relative;z-index:1}
+.stp::before{content:"";position:absolute;top:10px;left:50%;width:100%;height:2px;background:#dfe3eb}
+.stp:first-child::before{display:none}
+.stp.done i{background:var(--ok)}.stp.done::before{background:var(--ok)}
+.stp.cur i{background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}.stp.cur{color:var(--ink);font-weight:600}
+.stp.blk i{background:var(--warn);box-shadow:0 0 0 4px var(--warn-soft)}.stp.blk{color:#8a5d00;font-weight:600}
+.stp small{display:block;direction:ltr;font-size:11px}
+.req{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.req .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.warnbar{background:var(--warn-soft);border:1px solid #efd697;color:#7a5200;border-radius:9px;padding:8px 10px;font-size:13px}
+.okbar{background:var(--ok-soft);border:1px solid #bfe3cf;color:var(--ok);border-radius:9px;padding:8px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">سامانه کنترل تولید<small>نسخه‌ی آماده‌شده برای شیرآلات شوان</small></div>
+  <div class="navgroup">مدیریت</div>
+  <button class="nav active" data-v="dash"><span class="ic">◧</span>داشبورد مدیریت</button>
+  <button class="nav" data-v="orders"><span class="ic">☰</span>دستورهای تولید</button>
+  <button class="nav" data-v="plan"><span class="ic">▤</span>برنامه‌ریزی (گانت)</button>
+  <div class="navgroup">سالن تولید</div>
+  <button class="nav" data-v="tablet"><span class="ic">▣</span>تبلت اپراتور</button>
+  <button class="nav" data-v="machines"><span class="ic">⚙</span>دستگاه‌ها و نگهداری<span class="cnt" id="n-mach"></span></button>
+  <button class="nav" data-v="quality"><span class="ic">✓</span>کیفیت و کنترل آماری<span class="cnt" id="n-qc"></span></button>
+  <button class="nav" data-v="trace"><span class="ic">⌁</span>ردیابی و فراخوان</button>
+  <div class="navgroup">منابع و تحلیل</div>
+  <button class="nav" data-v="materials"><span class="ic">◫</span>مواد و اتصال به انبار</button>
+  <button class="nav" data-v="requests"><span class="ic">✉</span>درخواست مواد<span class="cnt" id="n-req"></span></button>
+  <button class="nav" data-v="buffers"><span class="ic">▦</span>انبار میانی و برچسب لات</button>
+  <button class="nav" data-v="cost"><span class="ic">﷼</span>بهای تمام شده</button>
+  <button class="nav" data-v="reports"><span class="ic">⇩</span>گزارش‌ها و خروجی</button>
+  <div class="side-foot">نسخه‌ی نمایشی · همه‌ی عددها نمونه و شبیه‌سازی‌شده‌اند · بدون نیاز به اینترنت</div>
+</aside>
+
+<main>
+  <div class="topbar">
+    <button class="tbtn menuBtn" id="menuBtn" aria-label="منو">☰</button>
+    <h1 id="title">داشبورد مدیریت</h1>
+    <span class="demo-badge">داده‌ی نمونه</span>
+    <span class="sp"></span>
+    <span class="muted sm lbl">ساعت سالن</span><span class="clock ltr" id="clock">10:30</span>
+    <div class="seg" id="speed">
+      <button data-s="0" title="توقف شبیه‌سازی">❚❚</button>
+      <button data-s="1" class="on">۱×</button>
+      <button data-s="5">۵×</button>
+      <button data-s="20">۲۰×</button>
+    </div>
+    <select class="role" id="role" title="نقش کاربر">
+      <option value="ceo">مدیرعامل</option>
+      <option value="pm">مدیر تولید</option>
+      <option value="sup">سرپرست سالن</option>
+      <option value="op">اپراتور</option>
+    </select>
+    <button class="tbtn bell" id="bell">🔔<span class="lbl"> هشدارها</span><span class="dotn" id="bellN"></span></button>
+    <button class="tbtn" id="tvBtn">📺<span class="lbl"> نمایشگر سالن</span></button>
+    <button class="tbtn primary" id="tourBtn">▶ تور مدیرعامل</button>
+  </div>
+
+  <div class="content">
+  <section class="view show" id="v-dash">
+    <div class="hero">
+      <div><h2>همه‌ی کارخانه، روی یک صفحه، همین لحظه</h2><p>تولید، ضایعات، دوباره‌کاری، توقف دستگاه‌ها و سفارش‌های در خطر؛ بدون گزارش کاغذی و بدون انتظار تا فردا.</p></div>
+      <span class="sp"></span>
+      <svg class="ring" viewBox="0 0 84 84" id="oeeRing"></svg>
+    </div>
+    <div class="grid kpis" id="kpis"></div>
+    <div class="card mt" id="flowCard"><h3>جریان تولید زنده<span class="r">عدد بزرگ: خروجی سالم امروز · نوار زرد: صف ورودی</span></h3><div class="flow" id="flow"></div></div>
+    <div class="grid g2 mt">
+      <div class="card"><h3>تولید ساعتی خط مونتاژ در برابر هدف<span class="r" id="hoursNote"></span></h3><div class="hours" id="hours"></div><div class="hlabels" id="hlabels"></div></div>
+      <div class="card"><h3>رویدادهای زنده‌ی سالن</h3><ul class="feed" id="feed"></ul></div>
+    </div>
+    <div class="card mt"><h3>سفارش‌های در جریان<span class="r">روی هر ردیف کلیک کنید</span></h3><table><thead><tr><th>دستور</th><th>محصول</th><th>تعداد</th><th>پیشرفت</th><th>صف بزرگ‌تر در</th><th>تحویل</th><th>وضعیت</th></tr></thead><tbody id="dashOrders"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-orders">
+    <div class="card" id="newOrderCard">
+      <h3>ثبت دستور تولید جدید<span class="r">دستور ثبت‌شده بلافاصله وارد خط می‌شود</span></h3>
+      <div class="form">
+        <label class="fl">محصول<select class="f" id="o-prod"></select></label>
+        <label class="fl">تعداد<input type="number" id="o-qty" value="400" min="10" step="10"></label>
+        <label class="fl">تحویل (چند روز دیگر)<input type="number" id="o-due" value="5" min="1" max="12"></label>
+        <label class="fl">اولویت<select class="f" id="o-prio"><option value="3">بالا</option><option value="2" selected>متوسط</option><option value="1">پایین</option></select></label>
+        <label class="fl">مسیر تولید<select class="f" id="o-route"><option>نسخه ۴ (پیش‌فرض)</option><option>نسخه ۳</option></select></label>
+        <button class="btn primary" id="o-add">ثبت و آزادسازی به خط</button>
+      </div>
+      <div class="muted sm" id="o-bom" style="margin-top:10px"></div>
+    </div>
+    <div class="card mt"><h3>همه‌ی دستورهای تولید</h3>
+      <table><thead><tr><th>دستور</th><th>محصول</th><th>تعداد</th><th>سالم</th><th>ضایعات</th><th>پیشرفت</th><th>اولویت</th><th>تحویل</th><th>وضعیت</th><th></th></tr></thead><tbody id="ordersTbl"></tbody></table>
+    </div>
+  </section>
+
+  <section class="view" id="v-plan">
+    <div class="card"><h3>برنامه‌ی تولید و پیش‌بینی تحویل<span class="r">پیش‌بینی بر اساس سرعت واقعی خط · خط قرمز: امروز · خط‌چین: موعد تحویل</span></h3>
+      <div class="gantt"><div class="gt" id="gantt"></div></div>
+      <div class="legend mt"><span><i style="background:var(--accent)"></i>طبق برنامه</span><span><i style="background:var(--warn)"></i>در خطر تاخیر</span><span><i style="background:var(--bad)"></i>تاخیر پیش‌بینی‌شده</span></div>
+    </div>
+    <div class="grid g2e mt">
+      <div class="card"><h3>بار و ظرفیت ایستگاه‌ها</h3><div class="hbars" id="capBars"></div><div class="muted sm">بیش از ۹۰٪ یعنی گلوگاه؛ سفارش جدید را با احتیاط بپذیرید.</div></div>
+      <div class="card"><h3>چه می‌شود اگر…؟</h3>
+        <div class="muted sm" style="margin-bottom:8px">یک دستگاه به یک ایستگاه اضافه کنید و اثرش را روی تحویل سفارش‌ها ببینید.</div>
+        <div class="form"><label class="fl">ایستگاه<select class="f" id="w-st"></select></label><button class="btn primary" id="w-run">شبیه‌سازی</button></div>
+        <div id="w-out" class="mt sm"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-tablet">
+    <div class="tablet" id="tabletBox"><div class="screen">
+      <div class="form" style="grid-template-columns:repeat(3,1fr)">
+        <label class="fl">ایستگاه<select class="f" id="t-st"></select></label>
+        <label class="fl">دستگاه<select class="f" id="t-m"></select></label>
+        <label class="fl">اپراتور<select class="f" id="t-op"></select></label>
+      </div>
+      <div class="lotcard" id="lotcard"></div>
+      <div class="timer" id="timer">00:00</div>
+      <div class="counters">
+        <div class="counter good"><div class="lab">سالم</div><div class="num" id="c-good">۰</div><div class="pm"><button data-c="good" data-d="-1">−</button><button data-c="good" data-d="10">+۱۰</button><button data-c="good" data-d="1">+</button></div></div>
+        <div class="counter rework"><div class="lab">دوباره‌کاری</div><div class="num" id="c-rework">۰</div><div class="pm"><button data-c="rework" data-d="-1">−</button><button data-c="rework" data-d="1">+</button></div></div>
+        <div class="counter scrap"><div class="lab">ضایعات</div><div class="num" id="c-scrap">۰</div><div class="pm"><button data-c="scrap" data-d="-1">−</button><button data-c="scrap" data-d="1">+</button></div></div>
+      </div>
+      <div id="defRow" style="display:none;margin-bottom:10px"><label class="fl">علت ایراد<select class="f" id="t-def"></select></label></div>
+      <div class="bigbtns">
+        <button class="btn green" id="t-start" disabled>▶ شروع</button>
+        <button class="btn red" id="t-stop" disabled>⏸ توقف دستگاه</button>
+        <button class="btn primary" id="t-finish" disabled>✔ پایان و ثبت</button>
+      </div>
+      <div class="reasons" id="stopReasons" style="display:none"></div>
+      <div class="muted sm" style="margin-top:10px">ثبت کامل در کمتر از ۱۰ ثانیه: اسکن ← شروع ← تعداد ← پایان. نتیجه همان لحظه روی داشبورد مدیر و نمایشگر سالن دیده می‌شود.</div>
+    </div></div>
+  </section>
+
+  <section class="view" id="v-machines">
+    <div class="grid kpis" id="mKpis"></div>
+    <div class="card mt" id="machCard"><h3>وضعیت لحظه‌ای دستگاه‌ها<span class="r">روی هر دستگاه کلیک کنید</span></h3><div class="machines" id="machines"></div></div>
+    <div class="grid g2 mt">
+      <div class="card" id="paretoCard"><h3>علل توقف این هفته (ساعت)<span class="r">شامل توقف‌های امروز</span></h3><div class="hbars" id="pareto"></div></div>
+      <div class="card"><h3>نگهداری پیشگیرانه</h3><table><thead><tr><th>دستگاه</th><th>سرویس</th><th>موعد</th><th></th></tr></thead><tbody id="pm"></tbody></table></div>
+    </div>
+    <div class="card mt"><h3>OEE ایستگاه‌ها (این شیفت)<span class="r">دسترس‌پذیری × عملکرد × کیفیت</span></h3><table><thead><tr><th>ایستگاه</th><th>دسترس‌پذیری</th><th>عملکرد</th><th>کیفیت</th><th>OEE</th><th></th></tr></thead><tbody id="oeeTbl"></tbody></table></div>
+    <div class="card mt"><h3>تاریخچه‌ی توقفات امروز</h3><table><thead><tr><th>دستگاه</th><th>علت</th><th>شروع</th><th>پایان</th><th>مدت</th></tr></thead><tbody id="downLog"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-quality">
+    <div class="grid kpis" id="qKpis"></div>
+    <div class="card mt" id="holdCard"><h3>توقف‌های کیفی فعال<span class="r">لاتی که خارج از حد باشد اجازه‌ی رفتن به مرحله‌ی بعد ندارد</span></h3><div id="holds"></div></div>
+    <div class="grid g2 mt">
+      <div class="card" id="spcCard"><h3>نمودار کنترل آماری — <select class="f" id="spcSel" style="font-size:13px"><option value="thick">ضخامت کروم (میکرون)</option><option value="leak">افت فشار تست نشتی (بار)</option></select><span class="r" id="cpk"></span></h3><svg id="spc" viewBox="0 0 640 230" style="width:100%;height:auto;direction:ltr"></svg></div>
+      <div class="card"><h3>ثبت دستی اندازه‌گیری</h3>
+        <div class="form" style="grid-template-columns:1fr 1fr"><label class="fl">پارامتر<select class="f" id="q-par"><option value="thick">ضخامت کروم</option><option value="leak">افت فشار</option></select></label><label class="fl">مقدار<input type="number" id="q-val" step="0.01" value="0.31"></label></div>
+        <button class="btn primary mt" id="q-add" style="width:100%">ثبت اندازه‌گیری</button>
+        <div class="muted sm mt">یک مقدار خارج از حد وارد کنید (مثلاً ۰٫۴۰) تا ببینید سیستم چطور لات را متوقف می‌کند و به سرپرست هشدار می‌دهد.</div>
+      </div>
+    </div>
+    <div class="grid g2e mt">
+      <div class="card"><h3>بازده بار اول هر مرحله</h3><div class="hbars" id="fpy"></div></div>
+      <div class="card"><h3>پرتکرارترین ایرادها</h3><div class="hbars" id="defects"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-trace">
+    <div class="card" id="traceCard"><h3>ردیابی کامل، از شمش برنج تا مشتری</h3>
+      <div class="form traceform" style="grid-template-columns:minmax(220px,320px) auto auto;justify-content:start">
+        <input type="text" id="serial" value="SH-1405-0918-00427" class="ltr" style="text-align:left">
+        <button class="btn primary" id="traceBtn">ردیابی</button>
+        <button class="btn" id="traceRand">یک سریال تصادفی</button>
+      </div>
+      <div class="muted sm" style="margin-top:8px">سناریو: نماینده‌ی فروش گزارش نشتی داده. در چند ثانیه معلوم می‌شود این شیر چطور ساخته شده و کدام محصولات دیگر همان ریسک را دارند.</div>
+    </div>
+    <div class="grid g2e mt">
+      <div class="card"><h3>مسیر ساخت</h3><div class="trace" id="traceOut"></div></div>
+      <div class="card" id="recallCard"><h3>محصولات هم‌بچ (ردیابی رو به جلو)<span class="r" id="sibN"></span></h3><div id="sibs"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-materials">
+    <div class="grid kpis" id="matKpis"></div>
+    <div class="card mt"><h3>مصرف مواد: استاندارد در برابر واقعی<span class="r">برای هر دستور تولید</span></h3><table><thead><tr><th>دستور</th><th>ماده</th><th>مصرف استاندارد</th><th>مصرف واقعی</th><th>اختلاف</th><th></th></tr></thead><tbody id="matTbl"></tbody></table></div>
+    <div class="grid g2e mt">
+      <div class="card"><h3>کار در جریان بین ایستگاه‌ها</h3><div class="hbars" id="wipBars"></div></div>
+      <div class="card" id="syncCard"><h3>اتصال به نرم‌افزار انبار و حسابداری فعلی<span class="r"><span class="pill ok">متصل</span></span></h3>
+        <div class="muted sm" style="margin-bottom:8px">نرم‌افزار فعلی شما جایگزین نمی‌شود. مصرف مواد و رسید محصول خودکار برایش ارسال می‌شود.</div>
+        <ul class="feed" id="syncLog" style="max-height:230px"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-buffers">
+    <div class="grid kpis" id="bufKpis"></div>
+    <div class="card mt" id="bufCard"><h3>انبارهای میانی بین ایستگاه‌ها<span class="r">هر لات یک برچسب QR دارد · لات «بعدی» اول مصرف می‌شود</span><button class="btn sm" id="kioskBtn">🖥 نمای کیوسک انبار</button></h3><div class="bufs" id="bufGrid"></div></div>
+  </section>
+
+  <section class="view" id="v-requests">
+    <div class="grid g2">
+      <div class="card" id="reqListCard"><h3>درخواست‌های مواد از سالن<span class="r">هر درخواست تا تحویل به ایستگاه قابل پیگیری است</span></h3><div id="reqList"></div></div>
+      <div class="card" id="reqFormCard"><h3>درخواست جدید</h3>
+        <div class="form" style="grid-template-columns:1fr 1fr">
+          <label class="fl">ایستگاه<select class="f" id="r-st"></select></label>
+          <label class="fl">دستور تولید<select class="f" id="r-ord"></select></label>
+          <label class="fl">ماده<select class="f" id="r-mat"></select></label>
+          <label class="fl">مقدار<input type="number" id="r-qty" value="200" min="1"></label>
+        </div>
+        <div id="r-warn" class="mt"></div>
+        <button class="btn primary mt" id="r-add" style="width:100%">ارسال درخواست</button>
+        <div class="muted sm mt">موجودی از نرم‌افزار انبار فعلی شما استعلام می‌شود و حواله همان‌جا صادر می‌شود؛ وضعیت به این‌جا برمی‌گردد.</div>
+        <h4 style="margin:16px 0 6px">موجودی انبار مواد <span class="muted sm">(از نرم‌افزار انبار شما)</span></h4><table><tbody id="stockTbl"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="v-cost">
+    <div class="card"><h3>بهای تمام شده‌ی هر عدد<span class="r">ورودی‌ها را تغییر دهید؛ محاسبه زنده است</span></h3>
+      <div class="form">
+        <label class="fl">محصول<select class="f" id="k-prod"></select></label>
+        <label class="fl">قیمت برنج (تومان/کیلو)<input type="number" id="k-brass" value="950000" step="10000"></label>
+        <label class="fl">دستمزد (تومان/ساعت)<input type="number" id="k-labor" value="180000" step="5000"></label>
+        <label class="fl">هزینه‌ی ماشین (تومان/ساعت)<input type="number" id="k-mach" value="260000" step="5000"></label>
+        <label class="fl">سربار (درصد)<input type="number" id="k-oh" value="18" step="1"></label>
+      </div>
+      <div class="stack" id="stack"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="grid g2e mt">
+      <div class="card"><h3>جزئیات بهای یک عدد</h3><table><tbody id="costTbl"></tbody></table></div>
+      <div class="card" id="copqCard"><h3>هزینه‌ی کیفیت پایین (ضایعات + دوباره‌کاری)</h3><div id="copq"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-reports">
+    <div class="grid g3">
+      <div class="card"><h3>گزارش تولید روزانه</h3><p class="muted sm">خروجی، ضایعات و دوباره‌کاری هر ایستگاه و هر دستور تولید.</p><button class="btn primary" data-exp="prod">دانلود برای Excel</button></div>
+      <div class="card"><h3>گزارش توقفات</h3><p class="muted sm">همه‌ی توقف‌ها با دستگاه، علت، شروع، پایان و مدت.</p><button class="btn primary" data-exp="down">دانلود برای Excel</button></div>
+      <div class="card"><h3>گزارش کیفیت</h3><p class="muted sm">اندازه‌گیری‌ها و حدود کنترل.</p><button class="btn primary" data-exp="qc">دانلود برای Excel</button></div>
+      <div class="card"><h3>گزارش رویدادها</h3><p class="muted sm">همه‌ی رویدادهای ثبت‌شده‌ی سالن در این شیفت.</p><button class="btn primary" data-exp="ev">دانلود برای Excel</button></div>
+      <div class="card"><h3>نسخه‌ی چاپی / PDF</h3><p class="muted sm">داشبورد مدیریت برای جلسه‌ی صبحگاهی.</p><button class="btn" id="printBtn">چاپ / ذخیره PDF</button></div>
+      <div class="card"><h3>گزارش خودکار</h3><p class="muted sm">هر روز ساعت ۱۵:۳۰ خلاصه‌ی شیفت برای مدیرعامل ارسال می‌شود (پیامک، ایمیل یا پیام‌رسان).</p><span class="pill ok">فعال</span></div>
+    </div>
+  </section>
+  </div>
+</main>
+</div>
+
+<div class="shade" id="shade"></div>
+<div class="navshade" id="navshade"></div>
+<div class="drawer" id="drawer"><div class="hd"><h3 id="dTitle"></h3><button class="x" id="dClose">✕</button></div><div class="bd" id="dBody"></div></div>
+<div class="npanel" id="npanel"></div>
+<div id="printArea"></div>
+<div class="toasts" id="toasts"></div>
+<div class="tv" id="tv">
+  <button class="exit" id="tvExit">خروج (Esc)</button>
+  <div class="head"><h2>سالن تولید — وضعیت زنده</h2><span class="clockbig ltr" id="tvClock"></span></div>
+  <div class="kp" id="tvKp"></div>
+  <div class="sts" id="tvSts"></div>
+  <div class="ticker" id="tvTicker"></div>
+</div>
+<div class="tour" id="tour"><div class="n" id="tourN"></div><p id="tourP"></p><div class="acts"><button class="btn sm" id="tourPrev">قبلی</button><button class="btn sm primary" id="tourNext">بعدی</button><span class="sp"></span><button class="btn sm" id="tourEnd">پایان تور</button></div></div>
+
+<script>
+"use strict";
+/* ========== helpers ========== */
+const $=id=>document.getElementById(id);
+const fa=n=>Number(n).toLocaleString('fa-IR');
+const f1=(n,d=1)=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:d,minimumFractionDigits:0});
+const money=n=>fa(Math.round(n/1000)*1000)+' تومان';
+const rnd=Math.random, pick=a=>a[Math.floor(rnd()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const p2=n=>String(n).padStart(2,'0');
+const hm=m=>`${p2(Math.floor(m/60)%24)}:${p2(m%60)}`;
+const dur=m=>{m=Math.round(m);return m>=60?`${fa(Math.floor(m/60))} ساعت${m%60?' و '+fa(m%60)+' دقیقه':''}`:`${fa(m)} دقیقه`};
+function binom(n,p){let k=0;for(let i=0;i<n;i++)if(rnd()<p)k++;return k}
+['holds','machines','dBody','pm','ordersTbl','dashOrders','gantt','bufGrid','reqList'].forEach(id=>Object.defineProperty($(id),'html',{set(v){setH(this,v,true)}}));
+let TICK=0;
+const HOVER=matchMedia('(hover:hover)').matches;let lastDown={t:0,el:null};document.addEventListener('pointerdown',e=>{lastDown={t:Date.now(),el:e.target}},true);
+function setH(el,html,freeze){if(el._h===html)return;if(freeze&&TICK&&!el._force&&((HOVER&&el.matches(':hover'))||(Date.now()-lastDown.t<900&&el.contains(lastDown.el))))return;el._force=0;el._h=html;el.innerHTML=html}
+
+/* ========== master data (sample) ========== */
+const PRODUCTS=[
+  {id:'p1',name:'شیر روشویی تک‌اهرمی — کروم',brass:0.82,parts:410000,std:[2.2,3.1,2.4,1.2,2.6,0.8,0.6]},
+  {id:'p2',name:'شیر آشپزخانه شلنگی — مشکی مات',brass:1.15,parts:690000,std:[2.6,3.8,2.9,1.6,3.4,0.9,0.7]},
+  {id:'p3',name:'شیر حمام دوکاره — طلایی',brass:1.40,parts:780000,std:[3.0,4.4,3.6,1.8,3.9,1.0,0.8]},
+  {id:'p4',name:'شیر روشویی پایه‌بلند — کروم',brass:1.05,parts:450000,std:[2.5,3.3,2.7,1.3,2.8,0.8,0.6]},
+  {id:'p5',name:'شیر پیسوار — کروم',brass:0.38,parts:150000,std:[1.1,1.6,1.2,0.7,1.0,0.5,0.4]},
+];
+const ST=[
+  {id:'cast',t:'ریخته‌گری',rate:1.3,scrap:.045,rework:0,ms:['CST-01','CST-02']},
+  {id:'cnc',t:'ماشین‌کاری',rate:.72,scrap:.022,rework:.01,ms:['CNC-01','CNC-02','CNC-03','CNC-04']},
+  {id:'pol',t:'پولیش',rate:.95,scrap:.01,rework:.04,ms:['POL-01','POL-02','POL-03']},
+  {id:'plt',t:'آبکاری',rate:3.1,scrap:.018,rework:.055,ms:['PLT-L1']},
+  {id:'asm',t:'مونتاژ',rate:1.45,scrap:.004,rework:.01,ms:['ASM-01','ASM-02']},
+  {id:'tst',t:'تست نشتی',rate:1.6,scrap:.007,rework:.014,ms:['TST-01','TST-02']},
+  {id:'pkg',t:'بسته‌بندی',rate:3.3,scrap:0,rework:0,ms:['PKG-01']},
+];
+const ASM=4, LAST=6;
+const STOP_REASONS=['تعویض قالب/ابزار','خرابی مکانیکی','نبود مواد از ایستگاه قبل','منتظر کنترل کیفیت','نبود اپراتور','قطعی برق'];
+const DEFECTS={cast:['تخلخل ریخته‌گری','ترک','ماهیچه‌ی شکسته'],cnc:['خطای ابعادی','رزوه‌ی معیوب'],pol:['خط و خش','موج سطح'],plt:['پوسته‌شدن آبکاری','لک و حباب','ضخامت کم'],asm:['کارتریج معیوب','اورینگ جاافتاده'],tst:['نشتی بدنه','نشتی کارتریج'],pkg:['آسیب بسته‌بندی']};
+const OPS=['علی رضایی','مهدی کریمی','سارا احمدی','حسین مرادی','رضا جعفری','مریم نوری','امیر صادقی'];
+const SHIFT_START=7*60, SHIFT_END=15*60, TARGET=1200;
+
+/* ========== state ========== */
+const S={
+  clock:10*60+30, speed:1, seq:127,
+  orders:[], machines:{}, downLog:[], events:[], alerts:[], unread:0,
+  today:[], hourly:{7:112,8:131,9:127,10:61},
+  spc:{thick:[],leak:[]}, drift:0, holds:[], defects:{}, sync:[], lotSeq:40,
+  baseWeekDown:{'تعویض قالب/ابزار':812,'خرابی مکانیکی':604,'نبود مواد از ایستگاه قبل':455,'منتظر کنترل کیفیت':236,'نبود اپراتور':150,'قطعی برق':90},
+  services:[
+    {m:'PLT-L1',s:'آنالیز محلول حوضچه‌ی کروم',due:0},{m:'CNC-02',s:'تعویض روغن اسپیندل',due:2},
+    {m:'CST-01',s:'بازرسی قالب و خنک‌کاری',due:4},{m:'TST-01',s:'کالیبراسیون فشارسنج',due:9},{m:'POL-03',s:'تعویض نمد پولیش',due:12}],
+};
+ST.forEach((s,i)=>s.ms.forEach(m=>S.machines[m]={id:m,st:i,state:'run',reason:'',since:0}));
+Object.assign(S.defects,{'تخلخل ریخته‌گری':39,'پوسته‌شدن آبکاری':48,'خط و خش':31,'خطای ابعادی':17,'نشتی بدنه':9,'لک و حباب':14});
+
+function mkOrder(no,pid,qty,due,prio,fr){
+  const o={no,pid,qty,due,prio,made:Array(7).fill(0),scrap:Array(7).fill(0),rework:Array(7).fill(0),status:'run',start:fr?-Math.round(fr[0]*4):0,brassUsed:0};
+  if(fr) fr.forEach((f,i)=>{const inp=i?o.made[i-1]:qty;const pr=Math.floor(inp*f);const sc=Math.round(pr*ST[i].scrap);o.made[i]=pr-sc;o.scrap[i]=sc;o.rework[i]=Math.round(pr*ST[i].rework)});
+  return o;
+}
+S.orders=[
+  mkOrder('MO-1405-118','p1',1200,2,3,[1,.99,.98,.97,.9,.97,.95]),
+  mkOrder('MO-1405-121','p2',800,1,3,[1,.95,.82,.6,.45,.8,.8]),
+  mkOrder('MO-1405-124','p3',600,7,2,[.9,.7,.5,.3,.2,.5,.5]),
+  mkOrder('MO-1405-126','p4',1000,11,2,[.45,.3,.1,0,0,0,0]),
+  mkOrder('MO-1405-127','p5',1500,13,1,[.12,0,0,0,0,0,0]),
+];
+S.orders.forEach(o=>{const p=prod(o.pid);o.brassUsed=(o.made[0]+o.scrap[0])*p.brass*(o.no.endsWith('121')?1.14:1.08)});
+S.today=[[640,31,0],[602,14,6],[578,6,24],[551,11,31],[472,2,5],[458,4,8],[441,0,0]].map(([good,scrap,rework])=>({good,scrap,rework}));
+Object.assign(S.machines['CNC-03'],{state:'down',reason:'خرابی مکانیکی',since:10*60+5});
+Object.assign(S.machines['POL-02'],{state:'setup',reason:'تعویض قالب/ابزار',since:10*60+22});
+S.downLog=[
+  {m:'CST-02',r:'تعویض قالب/ابزار',a:7*60+40,b:8*60+15},{m:'ASM-02',r:'نبود مواد از ایستگاه قبل',a:8*60+50,b:9*60+12},
+  {m:'TST-01',r:'منتظر کنترل کیفیت',a:9*60+30,b:9*60+44},{m:'CNC-03',r:'خرابی مکانیکی',a:10*60+5,b:null},{m:'POL-02',r:'تعویض قالب/ابزار',a:10*60+22,b:null}];
+for(let i=0;i<34;i++){S.spc.thick.push({t:8*60+54+i*3,v:+(0.30+(rnd()-.5)*.028).toFixed(3)});S.spc.leak.push({t:8*60+54+i*3,v:+(0.021+(rnd()-.5)*.012).toFixed(3)})}
+[['10:28','آبکاری','بچ P-0918-07 وارد حوضچه‌ی کروم شد','i'],['10:22','پولیش','POL-02 برای تعویض ابزار متوقف شد','w'],['10:14','تست نشتی','لات L-0918-22: ۱۲۰ قبول، ۲ رد','o'],['10:05','ماشین‌کاری','CNC-03 متوقف شد: خرابی اسپیندل — تیکت تعمیر ثبت شد','b']].forEach(e=>S.events.push({t:e[0],st:e[1],x:e[2],k:e[3]}));
+S.sync=[['10:25','رسید محصول: ۱۲۰ عدد MO-1405-118 به انبار محصول'],['10:10','مصرف مواد: ۹۸ کیلو برنج برای MO-1405-124'],['09:52','مصرف مواد: ۲۴۰ کارتریج برای MO-1405-118']];
+function prod(id){return PRODUCTS.find(p=>p.id===id)}
+const MATS=[['brass','شمش برنج','کیلو'],['cart','کارتریج ۳۵ میلی‌متری','عدد'],['aer','سرشیر (افشانک)','عدد'],['oring','اورینگ','عدد'],['hose','شلنگ انعطاف‌پذیر','عدد'],['box','کارتن بسته‌بندی','عدد'],['ni','نمک نیکل آبکاری','کیلو']];
+const MAT=Object.fromEntries(MATS.map(m=>[m[0],m]));
+const STEPS=['ثبت در سالن','تایید سرپرست','حواله در نرم‌افزار انبار','تحویل به ایستگاه'];
+S.stock={brass:2400,cart:1850,aer:2100,oring:9000,hose:320,box:1600,ni:140};
+S.reqs=[];S.reqSeq=311;
+function seedReq(st,mat,qty,ord,step,ago,blocked){const r={no:`RQ-${++S.reqSeq}`,st,mat,qty,ord,step,t:[],blocked:!!blocked,by:OPS[(st+qty)%7]};for(let k=0;k<=step;k++)r.t[k]=S.clock-ago+k*11;r.last=r.t[step];if(step>=2)r.wh=`WH-${7100+S.reqSeq}`;if(blocked)r.bt=S.clock-15;S.reqs.push(r)}
+seedReq(0,'brass',600,'MO-1405-126',0,4);
+seedReq(4,'hose',500,'MO-1405-121',1,30,true);
+seedReq(3,'ni',25,'MO-1405-124',1,14);
+seedReq(6,'box',400,'MO-1405-118',2,40);
+seedReq(4,'cart',300,'MO-1405-121',3,95);
+function newReq(st,mat,qty,ord,by){const r={no:`RQ-${++S.reqSeq}`,st,mat,qty,ord,step:0,t:[S.clock],last:S.clock,blocked:false,by};S.reqs.unshift(r);S.reqs=S.reqs.slice(0,30);ev(ST[st].t,`درخواست مواد ${r.no}: ${fa(qty)} ${MAT[mat][2]} ${MAT[mat][1]} برای ${ord}`,'i');return r}
+function advReq(r,manual){r.step++;r.last=S.clock;r.t[r.step]=S.clock;const m=MAT[r.mat];
+  if(r.step===1)ev(ST[r.st].t,`درخواست ${r.no} (${fa(r.qty)} ${m[2]} ${m[1]}) ${manual?'تایید شد':'توسط سرپرست تایید شد'}`,'i');
+  if(r.step===2){r.blocked=false;S.stock[r.mat]-=r.qty;r.wh=`WH-${7100+S.reqSeq+Math.floor(rnd()*50)}`;S.sync.unshift([hm(S.clock),`حواله‌ی خروج ${r.wh}: ${fa(r.qty)} ${m[2]} ${m[1]} برای ${ST[r.st].t} (درخواست ${r.no})`])}
+  if(r.step===3)ev(ST[r.st].t,`${fa(r.qty)} ${m[2]} ${m[1]} طبق درخواست ${r.no} تحویل ایستگاه شد`,'o')}
+function tickReqs(){
+  for(const r of S.reqs){if(r.step>=3)continue;const age=S.clock-r.last;
+    if(r.step===0){if(age>=25)advReq(r)}
+    else if(r.step===1){if(S.stock[r.mat]>=r.qty){if(age>=(r.fast?1:8))advReq(r)}
+      else if(!r.blocked){r.blocked=true;r.bt=S.clock;alertX(`درخواست ${r.no}: موجودی ${MAT[r.mat][1]} کافی نیست — به واحد خرید اطلاع داده شد`,'warn','requests')}
+      else if(S.clock-r.bt>60){S.stock[r.mat]+=r.qty*2;S.sync.unshift([hm(S.clock),`رسید خرید: ${fa(r.qty*2)} ${MAT[r.mat][2]} ${MAT[r.mat][1]} وارد انبار شد`])}}
+    else if(r.step===2&&age>=16)advReq(r)}
+  if(rnd()<.004){const st=pick([0,3,4,4,6]);const mat={0:'brass',3:'ni',4:pick(['cart','aer','oring','hose']),6:'box'}[st];const live=S.orders.filter(x=>x.status!=='done');
+    if(live.length){const unit={brass:100,ni:5}[mat]||100;newReq(st,mat,Math.round(2+rnd()*4)*unit,pick(live).no,OPS[st])}}
+}
+
+/* ========== events & alerts ========== */
+function ev(st,x,k='i'){S.events.unshift({t:hm(S.clock),st,x,k});S.events=S.events.slice(0,80)}
+function alertX(text,k='bad',where){S.alerts.unshift({t:hm(S.clock),text,k,where});S.alerts=S.alerts.slice(0,50);S.unread++;toast(text,k);updBadges()}
+function toast(text,k=''){const d=document.createElement('div');d.className='toast '+k;d.textContent=text;$('toasts').prepend(d);setTimeout(()=>d.remove(),4200);while($('toasts').children.length>4)$('toasts').lastChild.remove()}
+function updBadges(){const n=$('bellN');n.textContent=fa(S.unread);n.style.display=S.unread?'inline':'none';
+  const dm=Object.values(S.machines).filter(m=>m.state==='down').length;$('n-mach').textContent=fa(dm);$('n-mach').style.display=dm?'inline':'none';
+  const pr=S.reqs.filter(r=>r.step===0).length;$('n-req').textContent=fa(pr);$('n-req').style.display=pr?'inline':'none';
+  const qh=S.holds.length;$('n-qc').textContent=fa(qh);$('n-qc').style.display=qh?'inline':'none'}
+
+/* ========== simulation ========== */
+const extra={};
+function machinesUp(i){return ST[i].ms.filter(m=>S.machines[m].state==='run').length+(extra[i]||0)}
+function avail(o,i){return (i?o.made[i-1]:o.qty)-o.made[i]-o.scrap[i]}
+function setDown(id,reason,kind='down'){const m=S.machines[id];if(m.state!=='run')return;Object.assign(m,{state:kind,reason,since:S.clock});S.downLog.push({m:id,r:reason,a:S.clock,b:null});ev(ST[m.st].t,`${id} متوقف شد: ${reason}`,kind==='down'?'b':'w')}
+function setUp(id){const m=S.machines[id];if(m.state==='run')return;const l=[...S.downLog].reverse().find(x=>x.m===id&&x.b===null);if(l)l.b=S.clock;ev(ST[m.st].t,`${id} دوباره راه افتاد (${dur(S.clock-m.since)} توقف)`,'o');m.state='run';m.reason=''}
+function tick(){
+  S.clock++;
+  for(const m of Object.values(S.machines)){
+    if(m.state==='run'){ if(rnd()<0.0035){const r=pick(['تعویض قالب/ابزار','خرابی مکانیکی','خرابی مکانیکی','نبود مواد از ایستگاه قبل','نبود اپراتور']);setDown(m.id,r,r==='تعویض قالب/ابزار'?'setup':'down');if(r==='خرابی مکانیکی')alertX(`${m.id} (${ST[m.st].t}) خراب شد — تیکت تعمیر برای واحد نگهداری ارسال شد`,'bad','machines')}}
+    else if(S.clock-m.since>(m.state==='setup'?18:32)+rnd()*25 && rnd()<.25) setUp(m.id);
+  }
+  const ords=S.orders.filter(o=>o.status==='run').sort((a,b)=>b.prio-a.prio||a.due-b.due);
+  for(let i=LAST;i>=0;i--){
+    const cap=machinesUp(i)*ST[i].rate*(0.85+rnd()*.3); let c=Math.floor(cap)+(rnd()<cap%1?1:0);
+    for(const o of ords){ if(c<=0)break; const a=avail(o,i); if(a<=0)continue;
+      const n=Math.min(a,c); c-=n;
+      const sc=binom(n,ST[i].scrap), rw=binom(n,ST[i].rework);
+      o.made[i]+=n-sc; o.scrap[i]+=sc; o.rework[i]+=rw;
+      S.today[i].good+=n-sc; S.today[i].scrap+=sc; S.today[i].rework+=rw;
+      if(sc){const d=pick(DEFECTS[ST[i].id]);S.defects[d]=(S.defects[d]||0)+sc}
+      if(i===ASM){const h=Math.floor(S.clock/60);S.hourly[h]=(S.hourly[h]||0)+n-sc}
+      if(i===0) o.brassUsed+=n*prod(o.pid).brass*(1.06+rnd()*.06);
+      if(i===LAST&&n-sc>0&&rnd()<.08) S.sync.unshift([hm(S.clock),`رسید محصول: ${fa(n-sc)} عدد ${o.no} به انبار محصول`]);
+    }
+  }
+  if(S.orders.filter(o=>o.status!=='done').length<4&&rnd()<.02){const pp=pick(PRODUCTS);const o=mkOrder(`MO-1405-${++S.seq}`,pp.id,Math.round((4+rnd()*8))*100,Math.round(5+rnd()*6),pick([1,2,2,3]));S.orders.push(o);ev('برنامه‌ریزی',`دستور ${o.no} (${fa(o.qty)} عدد ${pp.name}) از واحد فروش رسید و به خط آزاد شد`,'i')}
+  for(const o of S.orders) if(o.status==='run' && ST.every((_,i)=>avail(o,i)<=0)){o.status='done';ev('بسته‌بندی',`دستور ${o.no} کامل شد: ${fa(o.made[LAST])} عدد سالم`,'o');toast(`دستور ${o.no} تکمیل و به انبار محصول تحویل شد`,'ok')}
+  if(S.clock%3===0){
+    if(S.drift<=0 && rnd()<.012) S.drift=6+Math.floor(rnd()*5);
+    const shift=S.drift>0?(S.drift<3?.05:.02):0; if(S.drift>0)S.drift--;
+    addSample('thick',+(0.30+shift+(rnd()-.5)*.028).toFixed(3),true);
+    addSample('leak',+(0.021+(rnd()-.5)*.012+(rnd()<.01?.04:0)).toFixed(3),true);
+  }
+  for(const h of S.holds.filter(h=>h.auto&&S.clock-h.t>40)){S.holds=S.holds.filter(x=>x!==h);const rw=rnd()<.6;const o=S.orders.find(x=>x.no===h.o),i=LIM[h.k].st;if(rw&&o){o.rework[i]+=h.qty;S.today[i].rework+=h.qty}ev('کنترل کیفیت',`لات ${h.lot}: ${rw?'برای دوباره‌کاری به پولیش برگشت':'پس از بازرسی ۱۰۰٪ آزاد شد'} (تصمیم سرپرست کیفیت)`,rw?'w':'o')}
+  if(S.clock%7===0&&rnd()<.5){const r=S.orders.filter(x=>x.status==='run');if(r.length){const o=pick(r);S.sync.unshift([hm(S.clock),`مصرف مواد: ${fa(Math.round(20+rnd()*90))} ${pick(['کارتریج','سرشیر','کارتن','اورینگ'])} برای ${o.no}`])}}
+  tickReqs();
+  S.sync=S.sync.slice(0,40);
+  if(S.clock>=SHIFT_END){S.clock=SHIFT_START;S.hourly={};S.today=ST.map(()=>({good:0,scrap:0,rework:0}));S.downLog=S.downLog.filter(l=>l.b===null).map(l=>({...l,a:SHIFT_START}));Object.values(S.machines).forEach(m=>{if(m.state!=='run')m.since=SHIFT_START});toast('شیفت جدید شروع شد','ok')}
+  TICK=1;try{render()}finally{TICK=0}
+}
+const LIM={thick:{lcl:.27,ucl:.33,lsl:.25,usl:.35,cl:.30,u:'میکرون',st:3,lo:.22,hi:.38},leak:{lcl:0,ucl:.04,lsl:0,usl:.05,cl:.021,u:'بار',st:5,lo:-.005,hi:.075}};
+function addSample(k,v,auto){
+  S.spc[k].push({t:S.clock,v}); if(S.spc[k].length>40)S.spc[k].shift();
+  const L=LIM[k]; if(v<=L.ucl&&v>=L.lcl) return;
+  if(auto&&(S.holds.length>=2||S.holds.some(h=>h.k===k))) return;
+  const o=S.orders.find(o=>o.status==='run'&&avail(o,L.st)>0)||S.orders.find(o=>o.status==='run'); if(!o)return;
+  const lot=`L-0918-${++S.lotSeq}`;
+  S.holds.push({id:String(Date.now())+Math.floor(rnd()*1000),lot,o:o.no,k,v,t:S.clock,qty:Math.round(60+rnd()*60),auto});
+  alertX(`${k==='thick'?'ضخامت کروم':'افت فشار تست'} ${f1(v,3)} ${L.u}، خارج از حد کنترل — لات ${lot} (${o.no}) متوقف شد`,'warn','quality');
+  ev(ST[L.st].t,`توقف کیفی لات ${lot} از ${o.no}: ${k==='thick'?'ضخامت':'افت فشار'} ${f1(v,3)}`,'w');
+}
+
+/* ========== metrics ========== */
+function elapsed(){return clamp(S.clock-SHIFT_START,1,480)}
+function downMin(filter){let t=0;for(const l of S.downLog){if(filter&&!filter(l))continue;t+=(l.b??S.clock)-l.a}return t}
+function oeeStation(i){
+  const ms=ST[i].ms, el=elapsed()*ms.length;
+  const A=clamp(1-downMin(l=>ms.includes(l.m))/el,0,1);
+  const P=[.74,.66,.72,.78,.70,.74,.80][i]; const t=S.today[i]; const Q=t.good/Math.max(1,t.good+t.scrap+t.rework*.5);
+  return {A,P,Q,O:A*P*Q};
+}
+function oeeAll(){return ST.reduce((a,_,i)=>a+oeeStation(i).O,0)/ST.length}
+function orderProg(o){return o.made[LAST]/o.qty}
+function bottleneck(o){let best=0,bi=-1;ST.forEach((_,i)=>{const a=avail(o,i);if(a>best){best=a;bi=i}});return bi<0?'—':ST[bi].t}
+function throughputPerDay(){return Math.max(200,S.today[LAST].good/elapsed()*480)}
+function forecast(mult=1){let cum=0;const tp=throughputPerDay()*mult,res={};
+  S.orders.filter(o=>o.status!=='done').sort((a,b)=>b.prio-a.prio||a.due-b.due).forEach(o=>{cum+=Math.max(0,o.qty*.97-o.made[LAST]);res[o.no]=cum/tp});return res}
+function risk(o,fc){if(o.status==='done')return['ok','تکمیل شده'];if(S.holds.some(h=>h.o===o.no))return['warn','یک لات در توقف کیفی'];if(o.status==='stop')return['neu','متوقف'];
+  const f=(fc||forecast())[o.no];if(f>o.due+.3)return['bad',`${fa(Math.ceil(f-o.due))} روز تاخیر پیش‌بینی`];if(f>o.due-.7)return['warn','در خطر'];return['ok','طبق برنامه']}
+const PRIO={3:['bad','بالا'],2:['warn','متوسط'],1:['neu','پایین']};
+function totals(){const t=S.today;const sc=t.reduce((a,x)=>a+x.scrap,0),rw=t.reduce((a,x)=>a+x.rework,0),g=t.reduce((a,x)=>a+x.good,0);return{sc,rw,g,scP:sc/Math.max(1,g+sc)*100,rwP:rw/Math.max(1,g+rw)*100}}
+
+/* ========== views ========== */
+let VIEW='dash', drawerFn=null;
+const TITLES={dash:'داشبورد مدیریت',orders:'دستورهای تولید',plan:'برنامه‌ریزی و پیش‌بینی تحویل',tablet:'تبلت اپراتور — ثبت کار کنار خط',machines:'دستگاه‌ها، توقفات و نگهداری',quality:'کیفیت و کنترل آماری فرآیند',trace:'ردیابی محصول و فراخوان',materials:'مواد اولیه و اتصال به انبار',cost:'بهای تمام شده',reports:'گزارش‌ها و خروجی',buffers:'انبار میانی و برچسب لات',requests:'درخواست مواد از سالن'};
+function closeNav(){document.querySelector('aside').classList.remove('open');$('navshade').classList.remove('on')}
+function go(v){closeNav();VIEW=v;document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.v===v));document.querySelectorAll('.view').forEach(x=>x.classList.toggle('show',x.id==='v-'+v));$('title').textContent=TITLES[v];window.scrollTo(0,0);document.querySelectorAll('#v-'+v+' [id]').forEach(e=>e._force=1);render()}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.v));
+$('menuBtn').onclick=()=>{document.querySelector('aside').classList.add('open');$('navshade').classList.add('on')};$('navshade').onclick=closeNav;
+const RENDER={dash:rDash,orders:rOrders,plan:rPlan,tablet:()=>{},machines:rMach,quality:rQual,trace:()=>{},materials:rMat,cost:rCost,reports:()=>{},buffers:rBuf,requests:rReq};
+function render(){
+  $('clock').textContent=hm(S.clock);
+  updBadges();
+  RENDER[VIEW]();
+  if($('tv').classList.contains('on'))rTV();
+  if(drawerFn)drawerFn();
+}
+function kpiHTML(l,v,h,p,col){return `<div class="card kpi"><div class="label">${l}</div><div class="val" style="${col?'color:'+col:''}">${v}</div><div class="hint">${h}</div>${p!==undefined?`<div class="bar"><i style="width:${clamp(p,0,100)}%"></i></div>`:''}</div>`}
+function feed(el,arr){const col={b:'var(--bad)',w:'var(--warn)',o:'var(--ok)',i:'var(--accent)'};el.innerHTML=arr.map(e=>`<li><span class="k" style="background:${col[e.k]}"></span><time class="ltr">${e.t}</time><span><b>${e.st}:</b> ${e.x}</span></li>`).join('')}
+function stationState(i){const s=ST[i];if(s.ms.some(m=>S.machines[m].state==='down'))return 'down';if(S.holds.some(h=>LIM[h.k].st===i))return 'hold';if(s.ms.some(m=>S.machines[m].state==='setup'))return 'setup';return 'run'}
+
+/* ---- dashboard ---- */
+function ring(el,v,label){const r=34,c=2*Math.PI*r;el.innerHTML=`<circle cx="42" cy="42" r="${r}" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="9"/><circle cx="42" cy="42" r="${r}" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 42 42)"/><text x="42" y="44" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">${fa(Math.round(v*100))}٪</text><text x="42" y="60" text-anchor="middle" fill="#cfdaf3" font-size="9">OEE کارخانه</text>`}
+function rDash(){
+  ring($('oeeRing'),oeeAll());
+  const T=totals(),out=S.today[LAST].good,tgtNow=Math.round(TARGET*elapsed()/480);
+  const all=Object.values(S.machines),down=all.filter(m=>m.state!=='run').length;
+  const fc=forecast(),late=S.orders.filter(o=>risk(o,fc)[0]==='bad').length;
+  $('kpis').innerHTML=
+    kpiHTML('تولید سالم امروز',fa(out),`هدف تا این ساعت: ${fa(tgtNow)} · کل روز: ${fa(TARGET)}`,out/TARGET*100,out<tgtNow*.95?'var(--bad)':'')+
+    kpiHTML('بازده بار اول',f1(100-T.scP-T.rwP)+'٪','سالم بدون دوباره‌کاری')+
+    kpiHTML('ضایعات',f1(T.scP)+'٪',`${fa(T.sc)} عدد امروز`,undefined,T.scP>2.2?'var(--bad)':'')+
+    kpiHTML('دوباره‌کاری',f1(T.rwP)+'٪',`${fa(T.rw)} عدد امروز`)+
+    kpiHTML('دستگاه متوقف',fa(down),`از ${fa(all.length)} دستگاه`,undefined,down?'var(--bad)':'var(--ok)')+
+    kpiHTML('سفارش در خطر تاخیر',fa(late),`توقف کیفی فعال: ${fa(S.holds.length)}`,undefined,late?'var(--bad)':'var(--ok)');
+  $('flow').innerHTML=ST.map((s,i)=>{const st=stationState(i);const wip=S.orders.reduce((a,o)=>a+(o.status==='done'?0:Math.max(0,avail(o,i))),0);
+    const pill={down:'<span class="pill bad">دستگاه خراب</span>',hold:'<span class="pill warn">توقف کیفی</span>',setup:'<span class="pill warn">راه‌اندازی</span>',run:'<span class="pill ok">در حال کار</span>'}[st];
+    return `<div class="st ${st==='down'?'down':st==='hold'?'hold':''}"><div class="t">${s.t}</div>${pill}<div class="big">${fa(S.today[i].good)}</div><div class="q">صف: ${fa(wip)} · ضایعات: ${fa(S.today[i].scrap)}</div><div class="wipbar"><i style="width:${clamp(wip/12,2,100)}%"></i></div></div>`}).join('');
+  const per=TARGET/8, max=Math.max(per*1.4,...Object.values(S.hourly))*1.1, ch=Math.floor(S.clock/60);
+  let hs=`<div class="target" style="bottom:${per/max*100}%"><b>هدف ساعتی ${fa(per)}</b></div>`,hl='';
+  for(let h=7;h<15;h++){const v=S.hourly[h]||0;const cls=h===ch?'cur':h>ch?'fut':'';hs+=`<div class="h ${cls}" style="height:${h>ch?100:v/max*100}%">${h<=ch?`<span>${fa(v)}</span>`:''}</div>`;hl+=`<div>${fa(h)}</div>`}
+  $('hours').innerHTML=hs;$('hlabels').innerHTML=hl;$('hoursNote').textContent=`ساعت جاری: ${fa(S.hourly[ch]||0)} عدد`;
+  feed($('feed'),S.events.slice(0,14));
+  $('dashOrders').html=S.orders.filter(o=>o.status!=='done').map(o=>{const r=risk(o,fc);return `<tr class="click" onclick="openOrder('${o.no}')"><td class="ltr">${o.no}</td><td>${prod(o.pid).name}</td><td>${fa(o.qty)}</td><td style="min-width:120px"><div class="bar" style="margin:0"><i style="width:${orderProg(o)*100}%"></i></div><span class="muted sm">${fa(Math.round(orderProg(o)*100))}٪</span></td><td>${bottleneck(o)}</td><td>${fa(o.due)} روز دیگر</td><td><span class="pill ${r[0]}">${r[1]}</span></td></tr>`}).join('');
+}
+
+/* ---- orders ---- */
+$('o-prod').innerHTML=PRODUCTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+function bomNote(){const p=prod($('o-prod').value),q=+$('o-qty').value||0;$('o-bom').innerHTML=`نیاز مواد: <b>${fa(Math.round(p.brass*q*1.08))} کیلو برنج</b> (با ۸٪ افت ذوب) · ${fa(q)} کارتریج · ${fa(q)} سرشیر · ${fa(q)} کارتن — موجودی انبار: <span class="pill ok">کافی</span> <span class="muted">(استعلام خودکار از نرم‌افزار انبار شما)</span>`}
+$('o-prod').onchange=bomNote;$('o-qty').oninput=bomNote;bomNote();
+$('o-add').onclick=()=>{const q=Math.max(10,+$('o-qty').value||0);const o=mkOrder(`MO-1405-${++S.seq}`,$('o-prod').value,q,clamp(+$('o-due').value||5,1,12),+$('o-prio').value);S.orders.push(o);
+  ev('برنامه‌ریزی',`دستور ${o.no} (${fa(q)} عدد ${prod(o.pid).name}) ثبت و به ریخته‌گری آزاد شد`,'i');toast(`دستور ${o.no} ثبت شد و از همین لحظه در خط تولید است`,'ok');S.sync.unshift([hm(S.clock),`رزرو مواد برای ${o.no}: ${fa(Math.round(prod(o.pid).brass*q*1.08))} کیلو برنج`]);render()};
+function rOrders(){const fc=forecast();
+  $('ordersTbl').html=[...S.orders].reverse().map(o=>{const r=risk(o,fc),sc=o.scrap.reduce((a,b)=>a+b,0);return `<tr class="click" onclick="openOrder('${o.no}')"><td class="ltr">${o.no}</td><td>${prod(o.pid).name}</td><td>${fa(o.qty)}</td><td>${fa(o.made[LAST])}</td><td>${fa(sc)}</td><td style="min-width:110px"><div class="bar" style="margin:0"><i style="width:${orderProg(o)*100}%"></i></div></td><td><span class="pill ${PRIO[o.prio][0]}">${PRIO[o.prio][1]}</span></td><td>${fa(o.due)} روز</td><td><span class="pill ${r[0]}">${r[1]}</span></td><td>${o.prio<3&&o.status!=='done'?`<button class="btn sm" onclick="event.stopPropagation();bump('${o.no}')">⬆ اولویت</button>`:''}</td></tr>`}).join('');
+}
+function bump(no){const o=S.orders.find(x=>x.no===no);if(o.prio<3){o.prio++;ev('برنامه‌ریزی',`اولویت ${no} «${PRIO[o.prio][1]}» شد؛ ایستگاه‌ها از این لحظه آن را جلوتر می‌برند`,'i');toast(`اولویت ${no} بالا رفت — صف همه‌ی ایستگاه‌ها به‌روز شد`,'ok')}render()}
+
+/* ---- drawer ---- */
+function openDrawer(title,fn){$('dTitle').textContent=title;drawerFn=fn;$('dBody')._force=1;fn();$('drawer').classList.add('open');$('shade').classList.add('on')}
+function closeDrawer(){drawerFn=null;$('drawer').classList.remove('open');$('shade').classList.remove('on')}
+$('dClose').onclick=closeDrawer;$('shade').onclick=closeDrawer;
+function openOrder(no){openDrawer(`دستور تولید ${no}`,()=>{const o=S.orders.find(x=>x.no===no),p=prod(o.pid),r=risk(o),sc=o.scrap.reduce((a,b)=>a+b,0),rw=o.rework.reduce((a,b)=>a+b,0);
+  $('dBody').html=`<div class="kv"><span>محصول</span><b>${p.name}</b><span>تعداد</span><span>${fa(o.qty)}</span><span>اولویت</span><span><span class="pill ${PRIO[o.prio][0]}">${PRIO[o.prio][1]}</span></span><span>تحویل</span><span>${fa(o.due)} روز دیگر</span><span>وضعیت</span><span><span class="pill ${r[0]}">${r[1]}</span></span><span>سالم / ضایعات / دوباره‌کاری</span><span>${fa(o.made[LAST])} / ${fa(sc)} / ${fa(rw)}</span><span>برنج مصرفی</span><span>${fa(Math.round(o.brassUsed))} کیلو (استاندارد: ${fa(Math.round((o.made[0]+o.scrap[0])*p.brass*1.08))})</span></div>
+  <h4 style="margin:18px 0 6px">پیشرفت در هر ایستگاه</h4>${ST.map((s,i)=>`<div class="stagebar"><span>${s.t}</span><div class="bar" style="margin:0"><i style="width:${o.made[i]/o.qty*100}%"></i></div><span class="muted">${fa(o.made[i])}</span></div>`).join('')}
+  <h4 style="margin:18px 0 6px">رویدادهای این دستور</h4><ul class="feed">${S.events.filter(e=>e.x.includes(no)).slice(0,8).map(e=>`<li><time class="ltr">${e.t}</time><span>${e.x}</span></li>`).join('')||'<li class="muted">رویدادی در این شیفت ثبت نشده</li>'}</ul>
+  <div style="display:flex;gap:8px;margin-top:14px">${o.status==='run'?`<button class="btn amber" onclick="setOrder('${no}','stop')">توقف موقت</button>`:o.status==='stop'?`<button class="btn green" onclick="setOrder('${no}','run')">ادامه‌ی تولید</button>`:''}${o.prio<3&&o.status!=='done'?`<button class="btn" onclick="bump('${no}')">⬆ بالا بردن اولویت</button>`:''}</div>`})}
+function setOrder(no,s){const o=S.orders.find(x=>x.no===no);o.status=s;ev('برنامه‌ریزی',s==='stop'?`دستور ${no} موقتاً متوقف شد`:`دستور ${no} دوباره به جریان افتاد`,s==='stop'?'w':'o');render()}
+
+/* ---- plan ---- */
+$('w-st').innerHTML=ST.map((s,i)=>`<option value="${i}">${s.t}</option>`).join('');
+function capLoad(){let best=-1,idx=0;const loads=ST.map((s,i)=>{const demand=S.orders.reduce((a,o)=>a+(o.status==='done'?0:Math.max(0,avail(o,i))),0);const cap=Math.max(.5,machinesUp(i))*s.rate*480;const l=clamp(.45+demand/cap*.6,0,1.3);if(l>best){best=l;idx=i}return l});return{loads,idx}}
+$('w-run').onclick=()=>{const i=+$('w-st').value,{idx}=capLoad();const before=forecast();const isBn=idx===i;const after=forecast(isBn?1.22:1.01);
+  $('w-out').innerHTML=(isBn?`<div class="pill ok" style="font-size:13px;padding:4px 10px;white-space:normal">${ST[i].t} گلوگاه فعلی است؛ یک دستگاه اضافه تحویل‌ها را حدود ۱۸٪ جلو می‌اندازد</div>`:`<div class="pill warn" style="font-size:13px;padding:4px 10px;white-space:normal">${ST[i].t} گلوگاه نیست؛ اثرش ناچیز است. گلوگاه فعلی: ${ST[idx].t}</div>`)+
+  `<table class="mt"><thead><tr><th>دستور</th><th>پیش‌بینی فعلی</th><th>بعد از تغییر</th></tr></thead><tbody>${Object.keys(before).map(k=>`<tr><td class="ltr">${k}</td><td>${f1(before[k])} روز</td><td><b>${f1(after[k])} روز</b></td></tr>`).join('')}</tbody></table>`};
+function rPlan(){
+  const days=16,today=3,fc=forecast();
+  const cells=()=>Array.from({length:days},(_,k)=>`<div class="gday" style="right:${k/days*100}%;width:${100/days}%"></div>`).join('');
+  let h=`<div class="grow" style="min-height:30px"><div class="lab muted sm">دستور / محصول</div><div class="gcells" style="height:30px">${Array.from({length:days},(_,k)=>`<div class="gday" style="right:${k/days*100}%;width:${100/days}%;padding-top:6px">${fa(15+k)} آذر</div>`).join('')}</div></div>`;
+  const done=S.orders.filter(o=>o.status==='done').slice(-2);S.orders.filter(o=>o.status!=='done'||done.includes(o)).forEach(o=>{const r=risk(o,fc);const st=clamp(today+o.start,0,days-1);const fin=o.status==='done'?today:today+(fc[o.no]||0);
+    const cls=r[0]==='bad'?'late':r[0]==='warn'?'risk':'';
+    h+=`<div class="grow"><div class="lab"><b class="ltr">${o.no}</b><div class="muted sm">${prod(o.pid).name}</div></div><div class="gcells">${cells()}
+    <div class="gbar ${cls}" style="right:${st/days*100}%;width:${(clamp(fin,st+.6,days)-st)/days*100}%" onclick="openOrder('${o.no}')"><i style="width:${orderProg(o)*100}%"></i><span>${fa(Math.round(orderProg(o)*100))}٪</span></div>
+    <div style="position:absolute;top:4px;bottom:4px;right:${clamp(today+o.due,0,days)/days*100}%;border-right:2px dotted #333" title="موعد تحویل"></div></div></div>`});
+  h+=`<div class="today" style="right:calc(var(--glab) + (100% - var(--glab)) * ${today/days})"></div>`;
+  $('gantt').html=h;
+  const {loads}=capLoad();$('capBars').innerHTML=loads.map((l,i)=>`<div class="row"><span>${ST[i].t}</span><div class="track"><i style="width:${clamp(l*100,0,100)}%;background:${l>.9?'var(--bad)':l>.75?'var(--warn)':'var(--ok)'}"></i></div><span>${fa(Math.round(l*100))}٪</span></div>`).join('');
+}
+
+/* ---- tablet ---- */
+const TB={lot:null,ord:null,run:false,t0:0,acc:0,c:{good:0,scrap:0,rework:0}};
+$('t-st').innerHTML=ST.map((s,i)=>`<option value="${i}">${s.t}</option>`).join('');$('t-st').value=ASM;
+$('t-op').innerHTML=OPS.map(o=>`<option>${o}</option>`).join('');
+function fillTM(){const i=+$('t-st').value;$('t-m').innerHTML=ST[i].ms.map(m=>`<option>${m}</option>`).join('');$('t-def').innerHTML=DEFECTS[ST[i].id].map(d=>`<option>${d}</option>`).join('');resetLot()}
+$('t-st').onchange=fillTM;
+function resetLot(){Object.assign(TB,{lot:null,run:false,acc:0,c:{good:0,scrap:0,rework:0}});['good','scrap','rework'].forEach(k=>$('c-'+k).textContent='۰');$('defRow').style.display='none';$('stopReasons').style.display='none';
+  $('lotcard').className='lotcard';$('lotcard').innerHTML=`کارت لات را جلوی دوربین تبلت بگیرید<div style="margin-top:10px"><button class="btn primary" id="scanBtn">📷 اسکن QR لات</button></div>`;$('scanBtn').onclick=scanLot;
+  $('t-start').disabled=true;$('t-stop').disabled=true;$('t-finish').disabled=true;$('timer').textContent='00:00'}
+function scanLot(){const i=+$('t-st').value;const live=S.orders.filter(o=>o.status!=='done');const o=live.filter(o=>o.status==='run'&&avail(o,i)>0).sort((a,b)=>b.prio-a.prio)[0]||live.sort((a,b)=>b.prio-a.prio)[0];if(!o){toast('کاری در صف این ایستگاه نیست','warn');return}
+  const L0=lotsAt(i).find(l=>l.o===o);TB.ord=o;TB.lot=L0?L0.id:`L-0918-${++S.lotSeq}`;const q=L0?L0.n:Math.min(120,Math.max(40,avail(o,i)));
+  $('lotcard').className='lotcard on';$('lotcard').innerHTML=`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:19px" class="ltr">${TB.lot}</b><span class="pill ok">مجاز برای ${ST[i].t}</span></div><div class="muted">${prod(o.pid).name} · دستور <span class="ltr">${o.no}</span> · ${fa(q)} عدد در لات</div><div class="muted sm">زمان استاندارد: ${f1(prod(o.pid).std[i])} دقیقه برای هر عدد · مرحله‌ی قبل: ${i?ST[i-1].t+' (قبول شده)':'—'}</div>`;
+  $('t-start').disabled=false;toast('لات شناسایی شد؛ مشخصات و دستورالعمل نمایش داده شد','ok')}
+$('t-start').onclick=()=>{TB.run=true;TB.t0=Date.now();$('t-start').disabled=true;$('t-stop').disabled=false;$('t-finish').disabled=false;$('stopReasons').style.display='none';const m=$('t-m').value;if(S.machines[m].state!=='run'){setUp(m)}ev(ST[+$('t-st').value].t,`${$('t-op').value} کار روی لات ${TB.lot} را با ${m} شروع کرد`,'i');render()};
+$('stopReasons').innerHTML=STOP_REASONS.map(r=>`<button data-r="${r}">${r}</button>`).join('');
+$('stopReasons').querySelectorAll('button').forEach(b=>b.onclick=()=>tStop(b.dataset.r));
+$('t-stop').onclick=()=>{$('stopReasons').style.display=$('stopReasons').style.display==='none'?'grid':'none'};
+function tStop(r){TB.acc+=Date.now()-TB.t0;TB.run=false;const m=$('t-m').value;setDown(m,r,r==='تعویض قالب/ابزار'?'setup':'down');
+  if(r==='خرابی مکانیکی')alertX(`${m} را ${$('t-op').value} خراب اعلام کرد — تیکت تعمیر ثبت شد`,'bad','machines');else toast(`توقف «${r}» ثبت شد و روی داشبورد مدیر دیده می‌شود`,'warn');
+  $('stopReasons').style.display='none';$('t-start').disabled=false;$('t-stop').disabled=true;render()}
+document.querySelectorAll('.counter button').forEach(b=>b.onclick=()=>{const k=b.dataset.c;TB.c[k]=Math.max(0,TB.c[k]+ +b.dataset.d);$('c-'+k).textContent=fa(TB.c[k]);$('defRow').style.display=(TB.c.scrap||TB.c.rework)?'block':'none'});
+$('t-finish').onclick=()=>{const {good,scrap,rework}=TB.c;if(!good&&!scrap&&!rework){toast('ابتدا تعداد را وارد کنید','warn');return}
+  const i=+$('t-st').value,o=TB.ord;const a=Math.max(0,avail(o,i));const g=Math.min(good,a),s=Math.min(scrap,a-g);
+  o.made[i]+=g;o.scrap[i]+=s;o.rework[i]+=rework;S.today[i].good+=good;S.today[i].scrap+=scrap;S.today[i].rework+=rework;
+  if(i===ASM){const h=Math.floor(S.clock/60);S.hourly[h]=(S.hourly[h]||0)+good}
+  if(scrap){const d=$('t-def').value;S.defects[d]=(S.defects[d]||0)+scrap}
+  ev(ST[i].t,`لات ${TB.lot}: ${fa(good)} سالم${rework?`، ${fa(rework)} دوباره‌کاری`:''}${scrap?`، ${fa(scrap)} ضایعات (${$('t-def').value})`:''} — ${$('t-op').value}`,scrap?'w':'o');
+  toast('ثبت شد ✔ داشبورد مدیر، نمایشگر سالن و گزارش‌ها همین حالا به‌روز شدند','ok');resetLot();render()};
+setInterval(()=>{if(TB.run||TB.acc){const s=Math.floor((TB.acc+(TB.run?Date.now()-TB.t0:0))/1000);$('timer').textContent=`${p2(Math.floor(s/60))}:${p2(s%60)}`}},300);
+fillTM();
+
+/* ---- machines ---- */
+function rMach(){
+  const all=Object.values(S.machines),down=all.filter(m=>m.state==='down').length,setup=all.filter(m=>m.state==='setup').length;
+  const fails=S.downLog.filter(l=>l.r==='خرابی مکانیکی'&&l.b);const mttr=fails.length?fails.reduce((a,l)=>a+l.b-l.a,0)/fails.length:52;
+  $('mKpis').innerHTML=kpiHTML('دستگاه متوقف همین الان',fa(down+setup),`${fa(down)} خرابی · ${fa(setup)} راه‌اندازی`,undefined,down?'var(--bad)':'')+kpiHTML('توقف امروز',dur(downMin()),'مجموع همه‌ی دستگاه‌ها')+kpiHTML('میانگین زمان تعمیر',dur(mttr),'هدف: کمتر از ۴۵ دقیقه')+kpiHTML('OEE کارخانه',fa(Math.round(oeeAll()*100))+'٪','سطح جهانی: ۸۵٪',oeeAll()*100);
+  $('machines').html=all.map(m=>{const s=m.state;return `<div class="mach ${s!=='run'?s:''}" onclick="openMach('${m.id}')"><b>${m.id}</b>${ST[m.st].t} ${s==='run'?'<span class="pill ok">در حال کار</span>':s==='down'?'<span class="pill bad">متوقف</span>':'<span class="pill warn">راه‌اندازی</span>'}${s!=='run'?`<div class="muted sm">${m.reason} · ${dur(S.clock-m.since)}</div>`:''}</div>`}).join('');
+  const agg={...S.baseWeekDown};S.downLog.forEach(l=>agg[l.r]=(agg[l.r]||0)+((l.b??S.clock)-l.a));const arr=Object.entries(agg).sort((a,b)=>b[1]-a[1]);
+  $('pareto').innerHTML=arr.map(([k,v],j)=>`<div class="row"><span>${k}</span><div class="track"><i style="width:${v/arr[0][1]*100}%;${j===0?'background:var(--bad)':''}"></i></div><span>${f1(v/60)}</span></div>`).join('');
+  $('pm').html=S.services.map((s,j)=>`<tr><td class="ltr">${s.m}</td><td>${s.s}</td><td><span class="pill ${s.due<=0?'bad':s.due<=3?'warn':'ok'}">${s.due<=0?'امروز':fa(s.due)+' روز دیگر'}</span></td><td>${s.done?'<span class="pill ok">انجام شد</span>':`<button class="btn sm" onclick="doPM(${j})">ثبت انجام</button>`}</td></tr>`).join('');
+  $('oeeTbl').innerHTML=ST.map((s,i)=>{const o=oeeStation(i);const c=o.O<.6?'bad':o.O<.75?'warn':'ok';return `<tr><td>${s.t}</td><td>${fa(Math.round(o.A*100))}٪</td><td>${fa(Math.round(o.P*100))}٪</td><td>${fa(Math.round(o.Q*100))}٪</td><td><b>${fa(Math.round(o.O*100))}٪</b></td><td style="width:30%"><div class="bar" style="margin:0"><i style="width:${o.O*100}%;background:var(--${c})"></i></div></td></tr>`}).join('');
+  $('downLog').innerHTML=[...S.downLog].reverse().map(l=>`<tr><td class="ltr">${l.m}</td><td>${l.r}</td><td class="ltr">${hm(l.a)}</td><td>${l.b!=null?`<span class="ltr">${hm(l.b)}</span>`:'<span class="pill bad">ادامه دارد</span>'}</td><td>${dur((l.b??S.clock)-l.a)}</td></tr>`).join('');
+}
+function doPM(j){S.services[j].done=true;ev('نگهداری',`سرویس «${S.services[j].s}» روی ${S.services[j].m} انجام شد`,'o');toast('سرویس ثبت شد؛ موعد بعدی خودکار محاسبه شد','ok');render()}
+function openMach(id){openDrawer(`دستگاه ${id}`,()=>{const m=S.machines[id],logs=S.downLog.filter(l=>l.m===id);const dm=logs.reduce((a,l)=>a+(l.b??S.clock)-l.a,0);const A=clamp(1-dm/elapsed(),0,1);
+  $('dBody').html=`<div class="kv"><span>ایستگاه</span><b>${ST[m.st].t}</b><span>وضعیت</span><span>${m.state==='run'?'<span class="pill ok">در حال کار</span>':`<span class="pill ${m.state==='down'?'bad':'warn'}">${m.reason}</span> از <span class="ltr">${hm(m.since)}</span>`}</span><span>دسترس‌پذیری امروز</span><b>${fa(Math.round(A*100))}٪</b><span>توقف امروز</span><span>${dur(dm)} در ${fa(logs.length)} نوبت</span><span>اپراتور فعلی</span><span>${OPS[(m.st*2+id.charCodeAt(id.length-1))%OPS.length]}</span><span>سرویس بعدی</span><span>${(S.services.find(s=>s.m===id)||{s:'روغن‌کاری دوره‌ای'}).s}</span></div>
+  <div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">${m.state==='run'?`<button class="btn red" onclick="mFail('${id}')">گزارش خرابی</button><button class="btn amber" onclick="mSetup('${id}')">شروع تعویض قالب</button>`:`<button class="btn green" onclick="mFix('${id}')">${m.state==='down'?'تعمیر انجام شد':'راه‌اندازی تمام شد'}</button>`}</div>
+  <h4 style="margin:18px 0 6px">تاریخچه‌ی توقف امروز</h4><table><tbody>${[...logs].reverse().map(l=>`<tr><td>${l.r}</td><td class="ltr">${hm(l.a)}–${l.b!=null?hm(l.b):'…'}</td><td>${dur((l.b??S.clock)-l.a)}</td></tr>`).join('')||'<tr><td class="muted">بدون توقف</td></tr>'}</tbody></table>`})}
+function mFail(id){setDown(id,'خرابی مکانیکی');alertX(`${id} خراب اعلام شد — تیکت تعمیر برای واحد نگهداری ارسال شد`,'bad','machines');render()}
+function mSetup(id){setDown(id,'تعویض قالب/ابزار','setup');render()}
+function mFix(id){setUp(id);toast(`${id} دوباره در حال کار است؛ مدت توقف در گزارش ثبت شد`,'ok');render()}
+
+/* ---- quality ---- */
+function rQual(){
+  const T=totals(),tst=S.today[5];
+  $('qKpis').innerHTML=kpiHTML('ضایعات امروز',fa(T.sc)+' عدد',f1(T.scP)+'٪ کل تولید')+kpiHTML('دوباره‌کاری امروز',fa(T.rw)+' عدد','بیشترین: آبکاری و پولیش')+kpiHTML('قبولی تست نشتی',f1(tst.good/Math.max(1,tst.good+tst.scrap+tst.rework)*100)+'٪',`${fa(tst.scrap+tst.rework)} رد از ${fa(tst.good+tst.scrap+tst.rework)}`)+kpiHTML('توقف کیفی فعال',fa(S.holds.length),'لات‌های منتظر تصمیم',undefined,S.holds.length?'var(--warn)':'var(--ok)');
+  $('holds').html=S.holds.length?`<table><thead><tr><th>لات</th><th>دستور</th><th>علت</th><th>تعداد</th><th>زمان</th><th>تصمیم</th></tr></thead><tbody>${S.holds.map(h=>`<tr><td class="ltr">${h.lot}</td><td class="ltr">${h.o}</td><td>${h.k==='thick'?'ضخامت کروم':'افت فشار'} <b>${f1(h.v,3)}</b> ${LIM[h.k].u}</td><td>${fa(h.qty)}</td><td class="ltr">${hm(h.t)}</td><td style="white-space:nowrap"><button class="btn sm green" onclick="decide('${h.id}','ok')">آزادسازی</button> <button class="btn sm amber" onclick="decide('${h.id}','rw')">دوباره‌کاری</button> <button class="btn sm red" onclick="decide('${h.id}','sc')">ضایعات</button></td></tr>`).join('')}</tbody></table>`:'<div class="muted">هیچ لاتی در توقف کیفی نیست ✔</div>';
+  drawSPC($('spcSel').value);
+  $('fpy').innerHTML=ST.slice(0,6).map((s,i)=>{const t=S.today[i];const f=t.good/Math.max(1,t.good+t.scrap+t.rework)*100;return `<div class="row"><span>${s.t}</span><div class="track"><i style="width:${f}%;background:${f<93?'var(--bad)':f<97?'var(--warn)':'var(--ok)'}"></i></div><span>${f1(f)}٪</span></div>`}).join('');
+  const d=Object.entries(S.defects).sort((a,b)=>b[1]-a[1]).slice(0,7);$('defects').innerHTML=d.map(([k,v],j)=>`<div class="row"><span>${k}</span><div class="track"><i style="width:${v/d[0][1]*100}%;${j===0?'background:var(--bad)':''}"></i></div><span>${fa(v)}</span></div>`).join('');
+}
+function decide(id,act){const h=S.holds.find(x=>x.id===id);if(!h)return;S.holds=S.holds.filter(x=>x!==h);const o=S.orders.find(x=>x.no===h.o),i=LIM[h.k].st;
+  if(act==='rw'){o.rework[i]+=h.qty;S.today[i].rework+=h.qty}
+  if(act==='sc'){S.today[i].scrap+=h.qty;o.scrap[i]+=Math.min(h.qty,Math.max(0,avail(o,i)))}
+  const msg={ok:'آزاد شد و به مرحله‌ی بعد رفت',rw:'برای دوباره‌کاری به پولیش برگشت',sc:'ضایعات اعلام شد'}[act];ev('کنترل کیفیت',`لات ${h.lot}: ${msg} (تصمیم سرپرست کیفیت)`,act==='ok'?'o':'w');toast(`لات ${h.lot} ${msg}`,'ok');render()}
+$('spcSel').onchange=()=>drawSPC($('spcSel').value);
+$('q-par').onchange=()=>{$('q-val').value=$('q-par').value==='thick'?'0.31':'0.02'};
+$('q-add').onclick=()=>{const k=$('q-par').value,v=parseFloat($('q-val').value);if(isNaN(v))return;const n=S.holds.length;addSample(k,v,false);$('spcSel').value=k;if(S.holds.length===n)toast('اندازه‌گیری در محدوده‌ی مجاز است ✔','ok');render()};
+function drawSPC(k){const L=LIM[k],d=S.spc[k],W=640,H=230,pl=44,pr=10,pt=14,pb=24;
+  const y=v=>pt+(L.hi-clamp(v,L.lo,L.hi))/(L.hi-L.lo)*(H-pt-pb),x=j=>pl+j/Math.max(d.length-1,1)*(W-pl-pr);
+  const mean=d.reduce((a,b)=>a+b.v,0)/d.length,sd=Math.sqrt(d.reduce((a,b)=>a+(b.v-mean)**2,0)/d.length)||.001;
+  const cpk=Math.min(L.usl-mean,mean-L.lsl)/(3*sd);$('cpk').innerHTML=`Cpk: <b>${f1(cpk,2)}</b> ${cpk<1.33?'<span class="pill warn">نیاز به بهبود</span>':'<span class="pill ok">فرآیند توانا</span>'}`;
+  const line=(v,c,lab,dash)=>`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${c}" stroke-width="1.5" ${dash?'stroke-dasharray="5 4"':''}/><text x="${pl-4}" y="${y(v)+4}" font-size="10" fill="${c}" text-anchor="end">${lab}</text>`;
+  $('spc').innerHTML=`<rect x="${pl}" y="${y(L.ucl)}" width="${W-pl-pr}" height="${y(L.lcl)-y(L.ucl)}" fill="#e2f3ea" opacity=".55"/>`+line(L.ucl,'#c23b3b','UCL',1)+line(L.lcl,'#c23b3b','LCL',1)+line(L.cl,'#1e8e5a','CL',0)+
+   `<polyline fill="none" stroke="#1f5fbf" stroke-width="2" points="${d.map((p,j)=>`${x(j)},${y(p.v)}`).join(' ')}"/>`+d.map((p,j)=>{const out=p.v>L.ucl||p.v<L.lcl;return `<circle cx="${x(j)}" cy="${y(p.v)}" r="${out?5.5:3}" fill="${out?'#c23b3b':'#1f5fbf'}"/>`}).join('')+
+   `<text x="${pl}" y="${H-6}" font-size="11" fill="#687186">← قدیمی‌تر</text><text x="${W-pr}" y="${H-6}" font-size="11" fill="#687186" text-anchor="end">آخرین نمونه ${hm(d[d.length-1].t)} →</text>`}
+
+/* ---- trace ---- */
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function traceIt(){const s=$('serial').value.trim()||'SH-1405-0918-00427';const h=hash(s),r=n=>(h>>>n)%10;const p=PRODUCTS[h%4];
+  const heat=`H-1405-${200+r(2)*3}`,cl=`L-0918-0${r(3)}`,pb=`P-0918-0${1+r(5)%9}`,th=0.29+r(4)*.004,pr=0.015+r(6)*.002,dealer=['تهران — مرکز','اصفهان','مشهد','تبریز'][r(9)%4];
+  const steps=[
+   ['دریافت مواد',`شمش برنج — بچ ذوب ${heat}`,['آنالیز سرب: ۱٫۶٪ — قبول','گواهی تامین‌کننده پیوست شده']],
+   ['ریخته‌گری',`۱۸ آذر ۰۷:${p2(10+r(1)*4)} · CST-0${1+r(1)%2} · ${OPS[r(2)%7]}`,[`لات ${cl}`,'دمای مذاب: ۱۰۱۰ درجه']],
+   ['ماشین‌کاری',`۱۸ آذر ۰۹:${p2(r(3)*5)} · CNC-0${1+r(3)%4} · ${OPS[r(4)%7]}`,['برنامه‌ی CNC نسخه ۴','کنترل ابعاد: قبول']],
+   ['پولیش',`۱۸ آذر ۱۰:${p2(r(5)*5)} · POL-0${1+r(5)%3}`,r(5)>5?['۱ بار دوباره‌کاری: خط و خش']:['بدون دوباره‌کاری'],r(5)>5],
+   ['آبکاری نیکل–کروم',`۱۸ آذر ۱۳:۲۰ · خط PLT-L1 · حوضچه‌ی کروم ${fa(1+r(7)%3)}`,[`بچ ${pb}`,`ضخامت: ${f1(th,3)} میکرون`,'دما ۴۵ درجه · جریان ۱۲۰۰ آمپر']],
+   ['مونتاژ',`۱۹ آذر ۰۸:${p2(10+r(6))} · ASM-0${1+r(6)%2} · ${OPS[r(7)%7]}`,[`کارتریج: لات C-22${r(8)}0`,`سرشیر: لات A-11${r(9)}`]],
+   ['تست نشتی',`۱۹ آذر ۰۸:${p2(25+r(7))} · TST-0${1+r(7)%2}`,['فشار تست: ۱۶ بار',`افت فشار: ${f1(pr,3)} بار — قبول`]],
+   ['بسته‌بندی و ارسال',`۱۹ آذر · کارتن CT-77${p2(r(8)*10+r(9))} · ارسال به نماینده‌ی ${dealer}`,['دستور تولید MO-1405-118']]];
+  $('traceOut').innerHTML=`<div class="muted sm" style="margin-bottom:8px">سریال <b class="ltr">${s}</b> · ${p.name}</div>`+steps.map(([t,d,c,w])=>`<div class="step ${w?'warnx':''}"><div class="t">${t}</div><div class="d">${d}</div><div class="chips">${c.map(x=>`<span class="chip">${x}</span>`).join('')}</div></div>`).join('');
+  const sib=Array.from({length:12},(_,j)=>({s:`SH-1405-0918-${String((h+j*937)%99999).padStart(5,'0')}`,loc:j<5?['نزد نماینده','bad']:j<9?['انبار محصول','warn']:['بسته‌بندی','neu']}));
+  $('sibN').textContent=`${fa(118)} محصول دیگر از بچ آبکاری ${pb}`;
+  $('sibs').innerHTML=`<table><thead><tr><th>سریال</th><th>محل فعلی</th></tr></thead><tbody>${sib.map(x=>`<tr><td class="ltr">${x.s}</td><td><span class="pill ${x.loc[1]}">${x.loc[0]}</span></td></tr>`).join('')}<tr><td colspan="2" class="muted sm">… و ${fa(106)} مورد دیگر</td></tr></tbody></table>
+  <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="btn amber" id="rc1">قفل موجودی انبار (${fa(41)} عدد)</button><button class="btn red" id="rc2">فراخوان از نماینده‌ها (${fa(52)} عدد)</button></div>`;
+  $('rc1').onclick=()=>{alertX(`۴۱ عدد از بچ ${pb} در انبار محصول قفل شد تا بررسی کیفی تمام شود`,'warn','trace');ev('کنترل کیفیت',`موجودی بچ ${pb} در انبار قفل شد`,'w')};
+  $('rc2').onclick=()=>{alertX(`فراخوان بچ ${pb}: فهرست ۵۲ سریال و نماینده‌ها برای واحد فروش ارسال شد`,'warn','trace');ev('کنترل کیفیت',`فراخوان هدفمند بچ ${pb} صادر شد`,'w')}}
+$('traceBtn').onclick=traceIt;$('serial').onkeydown=e=>{if(e.key==='Enter')traceIt()};
+$('traceRand').onclick=()=>{$('serial').value=`SH-1405-09${10+Math.floor(rnd()*9)}-${String(Math.floor(rnd()*99999)).padStart(5,'0')}`;traceIt()};traceIt();
+
+/* ---- materials ---- */
+function rMat(){
+  const used=S.orders.reduce((a,o)=>a+o.brassUsed,0),std=S.orders.reduce((a,o)=>a+(o.made[0]+o.scrap[0])*prod(o.pid).brass*1.08,0);
+  $('matKpis').innerHTML=kpiHTML('برنج مصرفی (دستورهای جاری)',fa(Math.round(used))+' کیلو',`استاندارد: ${fa(Math.round(std))} کیلو`)+kpiHTML('اختلاف با استاندارد',(used>std?'+':'')+f1((used-std)/std*100)+'٪',used>std?'مصرف بیش از استاندارد':'مصرف کمتر از استاندارد',undefined,used>std*1.02?'var(--bad)':'var(--ok)')+kpiHTML('برگشتی به ذوب (راهگاه و براده)',fa(Math.round(used*.21))+' کیلو','قابل بازیافت')+kpiHTML('سند ارسالی به نرم‌افزار انبار',fa(S.sync.length),'امروز، خودکار');
+  $('matTbl').innerHTML=S.orders.filter(o=>o.made[0]+o.scrap[0]>0).map(o=>{const p=prod(o.pid);const st=(o.made[0]+o.scrap[0])*p.brass*1.08,u=o.brassUsed,d=(u-st)/Math.max(st,1)*100;const cs=o.made[ASM],cu=Math.round(cs*(o.no.endsWith('121')?1.03:1.005)),d2=(cu-cs)/Math.max(cs,1)*100;
+    return `<tr><td class="ltr">${o.no}</td><td>برنج (کیلو)</td><td>${fa(Math.round(st))}</td><td>${fa(Math.round(u))}</td><td><span class="pill ${d>3?'bad':d>0?'warn':'ok'}">${d>0?'+':''}${f1(d)}٪</span></td><td>${d>3?`<button class="btn sm" onclick="toast('پیگیری برای سرپرست ریخته‌گری ارسال شد','ok')">پیگیری</button>`:''}</td></tr>`+(cs?`<tr><td></td><td>کارتریج (عدد)</td><td>${fa(cs)}</td><td>${fa(cu)}</td><td><span class="pill ${d2>2?'bad':'ok'}">+${f1(d2)}٪</span></td><td></td></tr>`:'')}).join('');
+  const w=ST.map((s,i)=>[i?`${ST[i-1].t} ← ${s.t}`:`انبار ← ${s.t}`,S.orders.reduce((a,o)=>a+(o.status!=='done'?Math.max(0,avail(o,i)):0),0)]);const mx=Math.max(...w.map(x=>x[1]),1);
+  $('wipBars').innerHTML=w.map(([l,v])=>`<div class="row"><span>${l}</span><div class="track"><i style="width:${v/mx*100}%;background:var(--warn)"></i></div><span>${fa(v)}</span></div>`).join('');
+  $('syncLog').innerHTML=S.sync.slice(0,14).map(x=>`<li><span class="k" style="background:var(--ok)"></span><time class="ltr">${x[0]}</time><span>${x[1]}</span></li>`).join('');
+}
+
+/* ---- cost ---- */
+$('k-prod').innerHTML=PRODUCTS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+['k-prod','k-brass','k-labor','k-mach','k-oh'].forEach(id=>$(id).oninput=rCost);
+function unitCost(p){const brass=+$('k-brass').value,lab=+$('k-labor').value,mc=+$('k-mach').value,oh=+$('k-oh').value/100;const T=totals();
+  const mins=p.std.reduce((a,b)=>a+b,0);const mat=p.brass*1.08*brass+p.parts,labor=mins/60*lab,mach=mins*.8/60*mc;
+  const base=mat+labor+mach,scrap=base*(1/(1-T.scP/100)-1),rework=T.rwP/100*labor*.6,over=base*oh;
+  return {mat,labor,mach,scrap,rework,over,total:base+scrap+rework+over}}
+function rCost(){const p=prod($('k-prod').value),c=unitCost(p);const parts=[['مواد',c.mat,'#1f5fbf'],['دستمزد',c.labor,'#5b8ad6'],['ماشین',c.mach,'#8fb0e6'],['سربار',c.over,'#a7b3c9'],['ضایعات',c.scrap,'#c23b3b'],['دوباره‌کاری',c.rework,'#c58a0e']];
+  $('stack').innerHTML=parts.map(([l,v,col])=>`<div style="width:${v/c.total*100}%;background:${col}" title="${l}">${v/c.total>.07?l:''}</div>`).join('');
+  $('legend').innerHTML=parts.map(([l,v,col])=>`<span><i style="background:${col}"></i>${l}: ${f1(v/c.total*100)}٪</span>`).join('');
+  $('costTbl').innerHTML=parts.map(([l,v])=>`<tr><td>${l}</td><td>${money(v)}</td></tr>`).join('')+`<tr><td><b>بهای تمام شده‌ی هر عدد</b></td><td><b>${money(c.total)}</b></td></tr>`;
+  const T=totals(),avg=PRODUCTS.slice(0,4).reduce((a,p)=>a+unitCost(p).total,0)/4;const day=T.sc*avg*.6+T.rw*avg*.12,month=day*26;
+  $('copq').innerHTML=`<div class="kv" style="font-size:15px"><span>امروز تا این لحظه</span><b>${money(day)}</b><span>برآورد ماهانه</span><b style="color:var(--bad)">${money(month)}</b><span>اگر فقط ۳۰٪ کم شود</span><b style="color:var(--ok)">${money(month*.3)} در ماه</b></div><div class="muted sm mt">بر اساس ضایعات و دوباره‌کاری ثبت‌شده در سالن. در پایلوت، قیمت‌ها و بهای واقعی شما جایگزین می‌شود.</div>`}
+
+/* ---- WIP buffers ---- */
+const BUFNAME=['انبار مواد','بدنه‌ی خام ریخته‌گری','بدنه‌ی تراش‌خورده','قطعه‌ی پولیش‌شده','قطعه‌ی آبکاری‌شده','شیر مونتاژشده','شیر تست‌شده'];
+function qrSVG(text,size=25){let h=hash(text)||1;const r=()=>{h^=h<<13;h>>>=0;h^=h>>>17;h^=h<<5;h>>>=0;return h};let c='';
+  const fin=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7" fill="#111"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#111"/>`;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const f=(x<8&&y<8)||(x>=size-8&&y<8)||(x<8&&y>=size-8);if(!f&&r()%2)c+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#111"/>`}
+  return `<svg viewBox="-1 -1 ${size+2} ${size+2}" shape-rendering="crispEdges"><rect x="-1" y="-1" width="${size+2}" height="${size+2}" fill="#fff"/>${c}${fin(0,0)}${fin(size-7,0)}${fin(0,size-7)}</svg>`}
+function lotsAt(i){const L=[];S.orders.filter(o=>o.status!=='done').sort((a,b)=>b.prio-a.prio||a.due-b.due).forEach(o=>{let q=Math.max(0,avail(o,i)),k=Math.floor((o.made[i]+o.scrap[i])/120);while(q>0){const n=Math.min(120,q);L.push({id:`L-${o.no.slice(-3)}-${i}${p2(k%100)}`,o,n});q-=n;k++}});L.forEach((l,j)=>l.age=12+(L.length-j)*9+i*3);return L}
+function rBuf(){let tot=0,lots=0,old=0;const B=[];for(let i=1;i<=LAST;i++){const L=lotsAt(i);B.push([i,L]);lots+=L.length;L.forEach(l=>{tot+=l.n;old=Math.max(old,l.age)})}
+  const big=B.reduce((a,b)=>b[1].length>a[1].length?b:a);
+  $('bufKpis').innerHTML=kpiHTML('کار در جریان بین ایستگاه‌ها',fa(tot)+' عدد','در همه‌ی انبارهای میانی')+kpiHTML('لات‌های برچسب‌خورده',fa(lots),'هر لات حداکثر ۱۲۰ عدد')+kpiHTML('قدیمی‌ترین لات',dur(old),'هدف: کمتر از ۴ ساعت',undefined,old>240?'var(--bad)':'')+kpiHTML('بزرگ‌ترین صف','قبل از '+ST[big[0]].t,'نشانه‌ی گلوگاه',undefined,'var(--warn)');
+  $('bufGrid').html=B.map(([i,L])=>{const n=L.reduce((a,l)=>a+l.n,0);return `<div class="buf"><div class="hd"><b>قبل از ${ST[i].t}</b><span class="pill neu">${BUFNAME[i]}</span><span class="r muted sm">${fa(n)} عدد · ${fa(L.length)} لات</span></div>${L.slice(0,4).map((l,j)=>`<div class="lot">${qrSVG(l.id,21)}<div><b class="ltr">${l.id}</b> ${j===0?'<span class="pill inf">بعدی</span>':''}<div class="muted">${prod(l.o.pid).name.split(' — ')[0]} · <span class="ltr">${l.o.no}</span></div></div><div style="text-align:left"><b>${fa(l.n)}</b><div class="muted">${dur(l.age)}</div></div></div>`).join('')||'<div class="muted sm">خالی</div>'}${L.length>4?`<div class="muted sm" style="padding-top:6px">… و ${fa(L.length-4)} لات دیگر</div>`:''}<div style="margin-top:8px"><button class="btn sm" onclick="openLabels(${i})" ${L.length?'':'disabled'}>🏷 برگه‌ی برچسب QR</button></div></div>`}).join('')}
+$('kioskBtn').onclick=()=>{const k=$('bufCard').classList.toggle('kiosk');$('kioskBtn').textContent=k?'🖥 خروج از نمای کیوسک':'🖥 نمای کیوسک انبار'};
+function labelHTML(l,i){return `<div class="qlabel">${qrSVG(l.id,25)}<div><b>${l.id}</b><div>${prod(l.o.pid).name}</div><div>دستور: <span class="ltr">${l.o.no}</span></div><div>تعداد: ${fa(l.n)} · مقصد: ${ST[i].t}</div><div>۱۸ آذر · <span class="ltr">${hm(S.clock)}</span></div></div></div>`}
+function openLabels(i){const html=`<div class="labels">${lotsAt(i).slice(0,8).map(l=>labelHTML(l,i)).join('')}</div>`;
+  openDrawer(`برچسب لات‌ها — قبل از ${ST[i].t}`,()=>{$('dBody').html=`<div class="muted sm" style="margin-bottom:10px">این برچسب روی سبد، آویز یا پالت هر لات می‌چسبد. اپراتور ایستگاه بعد همین QR را با تبلت اسکن می‌کند. <b>(نمونه‌ی نمایشی؛ این QRها قابل اسکن نیستند)</b></div>${html}<button class="btn primary mt" id="plBtn">🖨 چاپ برچسب‌ها</button>`;$('plBtn').onclick=()=>printLabels(html)})}
+function printLabels(html){$('printArea').innerHTML=html;document.body.classList.add('pl');window.print();setTimeout(()=>document.body.classList.remove('pl'),400)}
+
+/* ---- material requests ---- */
+$('r-st').innerHTML=ST.map((s,i)=>`<option value="${i}">${s.t}</option>`).join('');$('r-st').value=ASM;
+$('r-mat').innerHTML=MATS.map(m=>`<option value="${m[0]}">${m[1]} (${m[2]})</option>`).join('');$('r-mat').value='cart';
+['r-mat','r-qty'].forEach(id=>$(id).oninput=rReq);
+$('r-add').onclick=()=>{const q=Math.max(1,+$('r-qty').value||0),st=+$('r-st').value;const r=newReq(st,$('r-mat').value,q,$('r-ord').value,$('role').value==='op'?$('t-op').value:'شما');toast(`درخواست ${r.no} ثبت شد و برای تایید سرپرست رفت`,'ok');render()};
+function approveReq(no){const r=S.reqs.find(x=>x.no===no);if(r&&r.step===0){r.fast=true;advReq(r,true);toast(`درخواست ${no} تایید شد؛ موجودی در نرم‌افزار انبار بررسی می‌شود`,'ok');render()}}
+function rReq(){
+  const live=S.orders.filter(o=>o.status!=='done').map(o=>o.no);const ro=$('r-ord');if([...ro.options].map(x=>x.value).join()!==live.join()){const v=ro.value;ro.innerHTML=live.map(n=>`<option>${n}</option>`).join('');if(live.includes(v))ro.value=v}
+  const m=MAT[$('r-mat').value],q=+$('r-qty').value||0,have=S.stock[m[0]];
+  $('r-warn').innerHTML=q>have?`<div class="warnbar">⚠ موجودی ${m[1]} در انبار ${fa(have)} ${m[2]} است، کمتر از مقدار درخواستی. درخواست ثبت می‌شود ولی تا رسیدن خرید منتظر می‌ماند.</div>`:`<div class="okbar">✔ موجودی کافی است: ${fa(have)} ${m[2]} در انبار</div>`;
+  $('stockTbl').innerHTML=MATS.map(x=>`<tr><td>${x[1]}</td><td>${fa(S.stock[x[0]])} ${x[2]}</td></tr>`).join('');
+  const can=$('role').value!=='op';
+  $('reqList').html=S.reqs.slice(0,10).map(r=>{const mm=MAT[r.mat];return `<div class="req"><div class="top"><b class="ltr">${r.no}</b><span>${fa(r.qty)} ${mm[2]} ${mm[1]}</span><span class="muted sm">${ST[r.st].t} · <span class="ltr">${r.ord}</span> · ${r.by}</span><span style="margin-right:auto"></span>${r.step===3?'<span class="pill ok">تحویل شد</span>':r.blocked?'<span class="pill warn">منتظر خرید</span>':r.step===0?(can?`<button class="btn sm primary" onclick="approveReq('${r.no}')">تایید</button>`:'<span class="pill inf">منتظر تایید سرپرست</span>'):'<span class="pill inf">در جریان</span>'}</div>
+  <div class="steps">${STEPS.map((x,k)=>{const cls=k<=r.step?'done':k===r.step+1?(r.blocked?'blk':'cur'):'';return `<div class="stp ${cls}"><i>${k<=r.step?'✓':fa(k+1)}</i>${k===2&&r.blocked?'منتظر خرید':x}${r.t[k]!=null?`<small>${hm(r.t[k])}</small>`:''}${k===2&&r.wh?`<small>${r.wh}</small>`:''}</div>`}).join('')}</div></div>`}).join('')}
+
+/* ---- reports ---- */
+function csv(name,rows){const b=new Blob(['﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'.csv';a.click();toast('فایل دانلود شد؛ با Excel باز می‌شود','ok')}
+document.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{const k=b.dataset.exp;
+  if(k==='prod')csv('production',[['ایستگاه','سالم','ضایعات','دوباره‌کاری'],...ST.map((s,i)=>[s.t,S.today[i].good,S.today[i].scrap,S.today[i].rework]),[],['دستور','محصول','تعداد','سالم','وضعیت'],...S.orders.map(o=>[o.no,prod(o.pid).name,o.qty,o.made[LAST],risk(o)[1]])]);
+  if(k==='down')csv('downtime',[['دستگاه','علت','شروع','پایان','مدت (دقیقه)'],...S.downLog.map(l=>[l.m,l.r,hm(l.a),l.b!=null?hm(l.b):'ادامه دارد',(l.b??S.clock)-l.a])]);
+  if(k==='qc')csv('quality',[['پارامتر','زمان','مقدار','LCL','UCL'],...S.spc.thick.map(p=>['ضخامت کروم',hm(p.t),p.v,LIM.thick.lcl,LIM.thick.ucl]),...S.spc.leak.map(p=>['افت فشار',hm(p.t),p.v,LIM.leak.lcl,LIM.leak.ucl])]);
+  if(k==='ev')csv('events',[['زمان','ایستگاه','رویداد'],...S.events.map(e=>[e.t,e.st,e.x])]);});
+$('printBtn').onclick=()=>{go('dash');setTimeout(()=>window.print(),300)};
+
+/* ---- notifications ---- */
+$('bell').onclick=e=>{e.stopPropagation();const p=$('npanel');p.classList.toggle('on');S.unread=0;updBadges();
+  p.innerHTML=S.alerts.length?S.alerts.map((a,j)=>`<div class="it"><span class="pill ${a.k}">${a.t}</span> ${a.text}${a.where?` <a href="#" data-w="${a.where}">مشاهده</a>`:''}</div>`).join(''):'<div class="it muted">هشداری نیست</div>';
+  p.querySelectorAll('a[data-w]').forEach(a=>a.onclick=ev2=>{ev2.preventDefault();p.classList.remove('on');go(a.dataset.w)})};
+document.addEventListener('click',e=>{if(!$('npanel').contains(e.target))$('npanel').classList.remove('on')});
+
+/* ---- TV ---- */
+$('tvBtn').onclick=()=>{$('tv').classList.add('on');rTV();if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{})};
+$('tvExit').onclick=exitTV;
+function exitTV(){$('tv').classList.remove('on');if(document.fullscreenElement)document.exitFullscreen()}
+function rTV(){$('tvClock').textContent=hm(S.clock);const T=totals(),out=S.today[LAST].good,tg=Math.round(TARGET*elapsed()/480);
+  $('tvKp').innerHTML=`<div><span>تولید سالم امروز</span><b style="color:${out<tg*.95?'#ff7b7b':'#5fe0a1'}">${fa(out)}</b><span>هدف تا الان: ${fa(tg)}</span></div><div><span>ضایعات</span><b>${f1(T.scP)}٪</b><span>${fa(T.sc)} عدد</span></div><div><span>OEE</span><b>${fa(Math.round(oeeAll()*100))}٪</b><span>هدف: ۷۵٪</span></div><div><span>ساعت جاری مونتاژ</span><b>${fa(S.hourly[Math.floor(S.clock/60)]||0)}</b><span>هدف: ${fa(TARGET/8)}</span></div>`;
+  $('tvSts').innerHTML=ST.map((s,i)=>{const st=stationState(i);return `<div class="${st==='down'?'down':st==='hold'?'hold':''}">${s.t}<b>${fa(S.today[i].good)}</b><span style="color:#8d9ab5;font-size:15px">${st==='down'?'⚠ دستگاه متوقف':st==='hold'?'⚠ توقف کیفی':st==='setup'?'راه‌اندازی':'در حال کار'}</span><div class="ln">صف: ${fa(S.orders.reduce((a,o)=>a+(o.status==='done'?0:Math.max(0,avail(o,i))),0))}</div><div class="ln">ضایعات: ${fa(S.today[i].scrap)}</div><div class="ln">دوباره‌کاری: ${fa(S.today[i].rework)}</div><div class="mm">${s.ms.map(m=>`<i class="${S.machines[m].state==='down'?'d':S.machines[m].state==='setup'?'s':''}">${m}</i>`).join('')}</div></div>`}).join('');
+  $('tvTicker').textContent=S.events.slice(0,4).map(e=>`${e.t} — ${e.st}: ${e.x}`).join('     ●     ')}
+
+/* ---- speed / role ---- */
+let timer=null;
+function setSpeed(s){S.speed=s;document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s));clearInterval(timer);if(s)timer=setInterval(tick,1000/s)}
+document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>setSpeed(+b.dataset.s));
+const ROLES={ceo:null,pm:null,sup:['dash','tablet','machines','quality','trace','buffers','requests'],op:['tablet','requests']};
+const ROLE_NAME={ceo:'مدیرعامل',pm:'مدیر تولید',sup:'سرپرست سالن',op:'اپراتور'};
+$('role').onchange=()=>{const r=$('role').value,allow=ROLES[r];document.querySelectorAll('.nav').forEach(b=>b.style.display=!allow||allow.includes(b.dataset.v)?'':'none');document.querySelectorAll('.navgroup').forEach(g=>g.style.display=r==='op'?'none':'');
+  if(allow&&!allow.includes(VIEW))go(allow[0]);toast({ceo:'نمای مدیرعامل: همه‌ی بخش‌ها',pm:'نمای مدیر تولید',sup:'نمای سرپرست: فقط بخش‌های مربوط به سالن',op:'نمای اپراتور: فقط تبلت ثبت کار و درخواست مواد، بدون دسترسی به عددهای مدیریتی'}[r],'ok');$('tourBtn').textContent='▶ تور '+ROLE_NAME[r];if(TI>=0)showTour(0);render()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){exitTV();closeDrawer();endTour()}});
+
+/* ---- guided tour ---- */
+const TOURS={
+ ceo:[
+  ['dash','.hero','تور مدیرعامل. این صفحه‌ی شماست، روی کامپیوتر یا موبایل. همه‌چیز زنده است: ساعت بالای صفحه ساعت سالن است و هر ثانیه یک دقیقه از شیفت جلو می‌رود. (نقش را از بالای صفحه عوض کنید تا تور همان نقش را ببینید.)'],
+  ['dash','#kpis','تولید امروز در برابر هدف، بازده بار اول، ضایعات، دوباره‌کاری و دستگاه‌های متوقف؛ بدون این‌که کسی گزارش بنویسد. الان از هدف عقب هستیم و دلیلش را همین صفحه نشان می‌دهد.'],
+  ['dash','#flowCard','جریان کامل تولید شیر، از ریخته‌گری تا بسته‌بندی. ایستگاه قرمز یعنی دستگاه خراب؛ صف بزرگ پشت آن یعنی پول خوابیده.'],
+  ['plan','#gantt','پیش‌بینی تحویل بر اساس سرعت واقعی خط. سفارشی که در خطر تاخیر است چند روز زودتر معلوم می‌شود، نه وقتی مشتری زنگ زد.'],
+  ['machines','#paretoCard','ساعت‌هایی که دستگاه‌ها این هفته خوابیده‌اند، به تفکیک علت. بیشترین علت اول فهرست است؛ رفع همین یک مورد بیشترین تولید را برمی‌گرداند.'],
+  ['quality','#spcCard','ضخامت آبکاری و تست نشتی زیر نظر است. اگر عددی از حد خارج شود، لات خودکار متوقف می‌شود تا محصول معیوب به مشتری نرسد.'],
+  ['trace','#traceCard','نماینده گزارش نشتی داده؟ با سریال، کل مسیر ساخت و محصولات هم‌بچ در چند ثانیه پیدا می‌شود؛ فراخوان هدفمند به‌جای فراخوان کل.'],
+  ['requests','#reqListCard','نرم‌افزار انبار و حسابداری فعلی شما عوض نمی‌شود. سالن مواد را از همین‌جا درخواست می‌کند، حواله در نرم‌افزار خودتان صادر می‌شود و وضعیتش این‌جا برمی‌گردد.'],
+  ['cost','#copqCard','و مهم‌ترین عدد: ضایعات و دوباره‌کاری ماهانه چقدر پول می‌برد، و کم‌کردنش چقدر سود خالص است.'],
+ ],
+ pm:[
+  ['dash','#flowCard','تور مدیر تولید. جریان زنده‌ی خط: کدام ایستگاه خوابیده، پشت کدام ایستگاه صف جمع شده و گلوگاه امروز کجاست.'],
+  ['orders','#newOrderCard','دستور تولید جدید ثبت کنید. نیاز برنج و قطعات حساب می‌شود، موجودی از انبار استعلام می‌شود و دستور همان لحظه وارد خط می‌شود. در جدول پایین با یک کلیک اولویت را بالا ببرید.'],
+  ['plan','#gantt','گانت دستورهای تولید با پیش‌بینی تحویل بر اساس سرعت واقعی خط. قرمز یعنی تاخیر پیش‌بینی‌شده، زرد یعنی در خطر.'],
+  ['plan','#w-run','بار ایستگاه‌ها و «چه می‌شود اگر»: یک دستگاه به یک ایستگاه اضافه کنید و ببینید تحویل‌ها واقعاً جلو می‌افتد یا نه. فقط اضافه‌کردن به گلوگاه اثر دارد.'],
+  ['buffers','#bufCard','انبارهای میانی بین ایستگاه‌ها. هر لات برچسب QR دارد و معلوم است چند ساعت منتظر مانده. بزرگ‌ترین صف همان گلوگاه است.'],
+  ['machines','#machCard','وضعیت لحظه‌ای دستگاه‌ها. روی دستگاه متوقف کلیک کنید: علت، مدت، تاریخچه و ثبت تعمیر.'],
+  ['machines','#oeeTbl','OEE هر ایستگاه به تفکیک دسترس‌پذیری، عملکرد و کیفیت؛ معلوم است اتلاف از توقف است، از کندی یا از ضایعات.'],
+  ['quality','#holdCard','توقف‌های کیفی: لاتی که خارج از حد بوده منتظر تصمیم شماست؛ آزادسازی، دوباره‌کاری یا ضایعات.'],
+  ['requests','#reqListCard','درخواست‌های مواد سالن تا تحویل قابل پیگیری است. اگر موجودی نباشد، درخواست «منتظر خرید» می‌شود و همه می‌بینند چرا خط ایستاده.'],
+  ['reports','#v-reports .g3','گزارش روزانه‌ی تولید، توقفات و کیفیت با یک کلیک برای Excel؛ و خلاصه‌ی خودکار شیفت برای مدیرعامل.'],
+ ],
+ sup:[
+  ['dash','#flowCard','تور سرپرست سالن. سرپرست فقط بخش‌های مربوط به سالن را می‌بیند. این‌جا معلوم است کدام ایستگاه مشکل دارد و کجا صف جمع شده.'],
+  ['tablet','#tabletBox','ثبت کار در تبلت کنار خط: اسکن QR لات، شروع، تعداد، پایان. سرپرست دیگر لازم نیست آخر شیفت از اپراتورها آمار جمع کند.'],
+  ['machines','#machCard','دستگاه متوقف را بزنید: علت و مدت توقف معلوم است. بعد از تعمیر «تعمیر انجام شد» را بزنید تا زمان توقف دقیق ثبت شود.'],
+  ['quality','#holdCard','لات‌هایی که از حد کنترل خارج شده‌اند این‌جا منتظر تصمیم‌اند: آزادسازی، برگشت به پولیش برای دوباره‌کاری، یا ضایعات.'],
+  ['buffers','#bufCard','انبارهای میانی: کدام لات بعدی است و کدام زیادی منتظر مانده. برگه‌ی برچسب QR هر لات را از همین‌جا چاپ کنید.'],
+  ['requests','#reqListCard','درخواست‌های مواد اپراتورها برای تایید شما این‌جا می‌آید. «تایید» را بزنید و ببینید حواله در نرم‌افزار انبار صادر می‌شود.'],
+  ['trace','#traceCard','اگر ایرادی دیده شد، با سریال یا شماره‌ی لات معلوم می‌شود کدام بچ، کدام دستگاه و کدام اپراتور.'],
+  ['dash','#feed','همه‌ی اتفاق‌های سالن، لحظه‌به‌لحظه و با ساعت؛ بدون دفتر و کاغذ.'],
+ ],
+ op:[
+  ['tablet','#lotcard','تور اپراتور. اپراتور فقط همین صفحه را می‌بیند. اول کارت لات را اسکن می‌کند؛ مشخصات لات، دستور تولید و زمان استاندارد نشان داده می‌شود. دکمه‌ی اسکن را امتحان کنید.'],
+  ['tablet','.bigbtns','«شروع» را می‌زند. زمان خودکار حساب می‌شود؛ لازم نیست ساعت را جایی بنویسد.'],
+  ['tablet','.counters','تعداد سالم، دوباره‌کاری و ضایعات با چند لمس. برای ضایعات علت را از فهرست انتخاب می‌کند.'],
+  ['tablet','#t-stop','اگر دستگاه بایستد، «توقف دستگاه» و یک لمس روی علت. همین یک لمس جای گزارش کاغذی توقف را می‌گیرد و به نگهداری خبر می‌دهد.'],
+  ['requests','#reqFormCard','اگر مواد کم آمد، از همین‌جا درخواست می‌دهد و مسیرش را تا تحویل می‌بیند؛ لازم نیست تا انبار برود.'],
+  ['tablet','.bigbtns','«پایان و ثبت». نتیجه همان لحظه روی داشبورد مدیر و نمایشگر سالن دیده می‌شود.'],
+ ]};
+let TI=-1;
+function curTour(){return TOURS[$('role').value]}
+function showTour(i){const TOUR=curTour();document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));TI=i;const [v,sel,txt]=TOUR[i];go(v);
+  setTimeout(()=>{let el=document.querySelector(sel);if(el){el=el.closest('.card')||el;el.classList.add('hl');el.scrollIntoView({behavior:'smooth',block:'center'})}},80);
+  $('tour').classList.add('on');$('tourN').textContent=`تور ${ROLE_NAME[$('role').value]} · گام ${fa(i+1)} از ${fa(TOUR.length)}`;$('tourP').textContent=txt;$('tourPrev').disabled=i===0;$('tourNext').textContent=i===TOUR.length-1?'پایان':'بعدی'}
+function endTour(){TI=-1;$('tour').classList.remove('on');document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'))}
+$('tourBtn').onclick=()=>showTour(0);$('tourNext').onclick=()=>TI<curTour().length-1?showTour(TI+1):endTour();$('tourPrev').onclick=()=>{if(TI>0)showTour(TI-1)};$('tourEnd').onclick=endTour;
+
+/* ---- start ---- */
+rCost();render();setSpeed(1);
+</script>
+</body>
+</html>
